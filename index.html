@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Descarte Tubarão</title>
+<meta name="description" content="Guia de descarte e registro de resíduos, funciona offline.">
+<meta name="theme-color" content="#0e4a57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Descarte">
+<style>
+/*
+VOICE: ferramenta de campo, direta, legível ao sol, de quem anda de capacete.
+IDEA: a fila de coletores coloridos da coleta seletiva e a placa de sinalização industrial.
+PICTURE: a fileira de coletores nas cores CONAMA, cada um tocável, abrindo o guia daquela cor.
+COLOUR and TYPE: verde-mar do porto como cor dominante, chão claro de concreto, amarelo de segurança só para foco e aba ativa; tipo condensado de placa.
+LAYOUT: coluna única de celular, barra de abas embaixo, folha deslizante para formulários.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f1,#0c1c20);--card:light-dark(#ffffff,#132a30);--ink:light-dark(#0f2328,#e6efee);--mute:light-dark(#536a6f,#9db3b4);
+--sea:light-dark(#0e4a57,#1d7486);--sea2:light-dark(#0a3842,#0f4c58);--line:light-dark(#d5dfdd,#24434a);--warn:#f4b400;--bad:light-dark(#b3261e,#ff8a80);
+--cond:"Roboto Condensed","Arial Narrow","Helvetica Neue Condensed",sans-serif-condensed,system-ui,sans-serif;
+--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--cond);font-stretch:condensed;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,40px);font-weight:700}h2{font-size:24px;font-weight:700}h3{font-size:19px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+#aviso{display:none;background:light-dark(#fff4cc,#3a3100);color:light-dark(#5a4500,#ffe38a);font-size:13px;padding:6px 16px;text-align:center}
+#aviso.on{display:block}
+header.top{background:var(--sea);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 14px}
+header.top .wrap{display:flex;align-items:center;gap:12px}
+.brand{flex:1;font-family:var(--cond);font-stretch:condensed;font-weight:700;font-size:21px;letter-spacing:.2px}
+.brand small{display:block;font:13px/1.2 var(--body);opacity:.8;font-weight:400}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.icon-btn svg{width:22px;height:22px}
+.hero{background:var(--sea);color:#fff;padding:6px 0 22px;border-radius:0 0 28px 28px}
+.hero h1{margin:4px 0 12px}
+.search{display:flex;gap:8px;background:#fff;border-radius:14px;padding:4px 4px 4px 14px;align-items:center}
+.search input{flex:1;border:0;background:transparent;color:#0f2328;font-size:16px;height:44px;outline:none}
+.search:focus-within{outline:3px solid var(--warn)}
+.bins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;margin-top:18px}
+.bin{border:0;background:none;color:#fff;padding:4px 0;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;line-height:1.15;min-height:44px}
+.bin svg{width:44px;height:52px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.22))}
+.bin:hover svg{transform:translateY(-2px)}
+main{padding:18px 0 24px}
+section.view{display:none}section.view.on{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--sea);border-color:var(--sea);color:#fff}
+.btn.dang{color:var(--bad);border-color:currentColor}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.note{font-size:14px;color:var(--mute)}
+.disc{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:12px 14px;font-size:14px;margin:16px 0}
+.list{display:grid;gap:10px;margin-top:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.item .sw{grid-row:span 3}
+.item .t{font-weight:650}
+.item .m{font-size:14px;color:var(--mute)}
+.item .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.item details{grid-column:1/-1}
+.item summary{cursor:pointer;color:var(--sea);font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
+.dl{display:grid;gap:8px;margin:8px 0 4px;font-size:15px}
+.dl b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.sw{width:30px;height:36px}
+.badge{display:inline-block;font-size:12.5px;font-weight:650;padding:1px 8px;border-radius:99px;background:light-dark(#e3ecea,#1e3c43);white-space:nowrap}
+.badge.cl{white-space:normal}.badge.c1{background:light-dark(#ffe1d6,#5a2410);color:light-dark(#8a2c08,#ffc2a8)}
+.badge.ex{background:light-dark(#fff1bf,#4a3d00);color:light-dark(#6b5200,#ffe38a)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-size:14px;display:flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:#fff}
+.dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label{font-size:14px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+.field textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.cks{display:flex;flex-wrap:wrap;gap:6px}
+.cks label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:99px;padding:6px 10px;font-weight:500;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--cond);font-stretch:condensed;font-size:clamp(24px,7vw,32px);line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.bars{display:grid;gap:8px;margin:10px 0 22px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.bar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .tr{height:14px;border-radius:7px;background:light-dark(#e1e9e7,#1c363c);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:7px;background:var(--sea)}
+.bar .v{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.ans{white-space:pre-wrap}
+.empty{text-align:center;padding:28px 12px;color:var(--mute)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 8px;font-size:12.5px;color:var(--mute);text-decoration:none;border-top:3px solid transparent;min-height:60px}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--ink);border-top-color:var(--warn);font-weight:650}
+.fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;border:0;background:var(--warn);color:#2b2100;font-weight:700;border-radius:99px;min-height:52px;padding:0 18px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.fab svg{width:22px;height:22px}
+#sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(5,20,24,.55);align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .pan{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){#sheet .pan{animation:none}.bin:hover svg{transform:none}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:90vw}
+#toast.on{display:block}
+textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:8px}
+@media(min-width:600px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.bins{grid-template-columns:repeat(10,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="aviso" role="status"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="bin" viewBox="0 0 44 52"><rect x="3" y="4" width="38" height="8" rx="3" fill="currentColor"/><rect x="3" y="9" width="38" height="3" fill="#000" opacity=".18"/><rect x="16" y="1" width="12" height="5" rx="2" fill="currentColor"/><path d="M6 13h32l-3 35a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M28 13h10l-3 35a3 3 0 0 1-3 3h-5z" fill="#000" opacity=".15"/><path d="M9 14h3l2 34h-2a3 3 0 0 1-3-3z" fill="#fff" opacity=".25"/><path d="M17 26l3 3 7-7" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+<header class="top"><div class="wrap">
+ <div class="brand">Descarte Tubarão<small>Guia e registro de resíduos</small></div>
+ <a class="icon-btn" href="#ajustes" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+</div></header>
+
+<section class="view" id="v-inicio">
+ <div class="hero"><div class="wrap">
+  <h1>Como descarto isto?</h1>
+  <form class="search" id="f-busca" role="search"><input id="q" type="search" placeholder="Ex.: estopa com óleo, pilha, palete" aria-label="Buscar resíduo" autocomplete="off"><button class="btn pri sm" type="submit">Buscar</button></form>
+  <div class="bins" id="bins"></div>
+ </div></div>
+ <div class="wrap"><main>
+  <div id="res-busca"></div>
+  <div class="row" style="margin-top:4px"><button class="btn pri" data-new="registros">Registrar resíduo</button><a class="btn" href="#guia" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)">Ver o guia completo</a></div>
+  <p class="disc">As orientações deste app são genéricas, baseadas na ABNT NBR 10004 e na Resolução CONAMA 275. Confirme sempre com o procedimento interno de resíduos da sua área antes de descartar.</p>
+  <div class="row"><h2 class="sp">Últimos registros</h2><a href="#registros" class="note">Ver todos</a></div>
+  <div class="list" id="ultimos"></div>
+ </main></div>
+</section>
+
+<div class="wrap"><main>
+<section class="view" id="v-guia">
+ <div class="row"><h1 class="sp">Guia de descarte</h1></div>
+ <div class="field" style="margin:12px 0 6px"><input id="qg" type="search" placeholder="Filtrar por nome, setor ou cuidado" aria-label="Filtrar guia"></div>
+ <div class="chips" id="chips-guia"></div>
+ <div class="row"><button class="btn pri sm" data-new="guia">Novo tipo</button><button class="btn sm" data-csv="guia">Exportar CSV</button><span class="sp"></span><span class="note" id="n-guia"></span></div>
+ <div class="list" id="l-guia"></div>
+</section>
+
+<section class="view" id="v-pontos">
+ <h1>Pontos de coleta</h1>
+ <p class="note">Coletores, baias e centrais por área, com o que cada um aceita.</p>
+ <div class="row"><button class="btn pri sm" data-new="pontos">Novo ponto</button><button class="btn sm" data-csv="pontos">Exportar CSV</button></div>
+ <div class="list" id="l-pontos"></div>
+</section>
+
+<section class="view" id="v-registros">
+ <h1>Registros de geração</h1>
+ <div class="two" style="margin-top:12px">
+  <div class="field"><label for="fr-mes">Mês</label><select id="fr-mes"></select></div>
+  <div class="field"><label for="fr-q">Buscar</label><input id="fr-q" type="search" placeholder="Área, tipo, responsável"></div>
+ </div>
+ <div class="row"><button class="btn pri sm" data-new="registros">Novo registro</button><button class="btn sm" data-csv="registros">Exportar CSV</button><span class="sp"></span><span class="note" id="n-reg"></span></div>
+ <div class="list" id="l-registros"></div>
+</section>
+
+<section class="view" id="v-resumo">
+ <h1>Resumo</h1>
+ <div class="field" style="margin-top:12px"><label for="rs-per">Período</label><select id="rs-per"><option value="mes">Mês atual</option><option value="12">Últimos 12 meses</option><option value="tudo">Tudo</option></select></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="row"><h2 class="sp">Por categoria (kg)</h2><button class="btn sm" data-csv="resumo">Exportar CSV</button></div>
+ <div class="bars" id="b-cat"></div>
+ <h2>Custo por mês</h2><div class="bars" id="b-mes"></div>
+ <h2>Por destino (custo)</h2><div class="bars" id="b-dest"></div>
+ <p class="note">Quantidades em litros e unidades aparecem nos totais acima e não entram nas barras em kg.</p>
+</section>
+
+<section class="view" id="v-assistente">
+ <h1>Assistente</h1>
+ <div class="card"><p class="note">O assistente com IA só funciona quando o app é aberto pelo Claude. Nesta versão instalável, use a busca da tela inicial e o guia de descarte, que funcionam sem internet.</p><div class="row"><a class="btn pri" href="#inicio" style="text-decoration:none">Ir para a busca</a></div></div>
+</section>
+
+<section class="view" id="v-ajustes">
+ <h1>Configurações</h1>
+ <div class="card"><h3>Onde seus dados ficam</h3><p id="st-store" class="note"></p></div>
+ <div class="card" id="c-inst"><h3>Instalar no celular</h3><p class="note" id="n-inst"></p><button class="btn pri" id="b-inst" hidden>Instalar app</button></div>
+ <div class="card"><h3>Backup</h3><p class="note">Guarda guia, pontos e registros num arquivo JSON. Importar substitui todos os dados atuais.</p>
+  <div class="row"><button class="btn pri" id="b-exp">Exportar backup (JSON)</button><label class="btn" style="display:flex;align-items:center">Importar backup<input type="file" id="b-imp" accept="application/json,.json" hidden></label></div></div>
+ <div class="card"><h3>Exportar CSV</h3><div class="row"><button class="btn sm" data-csv="guia">Guia</button><button class="btn sm" data-csv="pontos">Pontos</button><button class="btn sm" data-csv="registros">Registros</button><button class="btn sm" data-csv="resumo">Resumo</button></div></div>
+ <div class="card"><h3>Dados de exemplo</h3><p class="note" id="n-ex"></p><button class="btn dang" id="b-apagar">Apagar exemplos</button></div>
+ <div class="card"><h3>Sobre as orientações</h3><p class="note">Cores de coleta pela Resolução CONAMA 275/2001. Classes pela ABNT NBR 10004 (I perigoso; II A não inerte; II B inerte). O guia vem de uma pesquisa em fontes públicas: cada tipo mostra se a informação foi confirmada para Tubarão, para a Vale em geral, ou inferida de norma e prática do setor. A NBR 10004:2024 entra em vigor em 01/01/2027 e muda a forma de classificar; revise as classes com o seu procedimento interno. Este app não é oficial e não usa marca de nenhuma empresa.</p></div>
+</section>
+</main></div>
+
+<button class="fab" data-new="registros" aria-label="Registrar resíduo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Registrar</button>
+
+<nav class="tabs" aria-label="Seções"><div class="wrap">
+ <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+ <a href="#guia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Guia</a>
+ <a href="#pontos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Pontos</a>
+ <a href="#registros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Registros</a>
+ <a href="#resumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumo</a>
+</div></nav>
+
+<div id="sheet" role="dialog" aria-modal="true"><div class="pan" id="pan"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const CATS=[
+ {id:'azul',nome:'Papel',cor:'#1f5fbf'},{id:'vermelho',nome:'Plástico',cor:'#d32f2f'},{id:'verde',nome:'Vidro',cor:'#2e8b3d'},{id:'amarelo',nome:'Metal',cor:'#f2c200'},{id:'preto',nome:'Madeira',cor:'#262626'},
+ {id:'laranja',nome:'Perigosos',cor:'#f07d00'},{id:'branco',nome:'Saúde',cor:'#f4f4f4'},{id:'roxo',nome:'Radioativo',cor:'#7b3fa0'},{id:'marrom',nome:'Orgânico',cor:'#7a4a24'},{id:'cinza',nome:'Não reciclável',cor:'#8a8f93'},{id:'baia',nome:'Baia ou granel',cor:'#4f6a72',sem:1}];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const CLASSES=['I – Perigoso','II A – Não inerte','II B – Inerte','II A ou II B (conforme laudo)','Conforme laudo'];
+const perig=c=>/^I\b/.test(String(c||''))&&!/^II/.test(String(c||''));
+const DESTINOS=['Reciclagem','Rerrefino','Coprocessamento','Reuso','Compostagem','Aterro Classe I','Aterro Classe II','Incineração','Logística reversa','Descontaminação'];
+const UNID=['kg','L','un','t','m³'];
+const AREAS=['Pelotização','Pátio de estocagem','Píer','Ferrovia','Oficina de manutenção','Administrativo','Refeitório','Central de resíduos'];
+
+const SEED_GUIA=[{"id": "g1", "nome": "Óleo lubrificante usado ou contaminado (OLUC)", "cat": "laranja", "classe": "I – Perigoso", "origem": "Oficinas, locomotivas (EFVM), equipamentos de pátio e porto, subestações", "como": "Destinação usual: Rerrefino por coletor autorizado pela ANP (CONAMA 362/2005).", "cuidados": "Luva nitrílica, óculos, bandeja de contenção; tambor fechado e identificado; nunca misturar com solvente ou água", "status": "Confirmado (Vale, geral)", "fonte": "Vale – Gestão de resíduos (ESG)"}, {"id": "g2", "nome": "Estopas, panos, EPIs e materiais com óleo ou graxa", "cat": "laranja", "classe": "I – Perigoso", "origem": "Oficinas de manutenção, lubrificação de correias e equipamentos", "como": "Destinação usual: Coprocessamento em fornos de cimento ou incineração.", "cuidados": "Luva nitrílica; coletor com tampa; não descartar no lixo comum", "status": "Confirmado (Vale, geral)", "fonte": "Vale – Gestão de resíduos (ESG)"}, {"id": "g3", "nome": "Filtros de óleo/combustível (caminhões fora de estrada e locomotivas)", "cat": "laranja", "classe": "I – Perigoso", "origem": "Oficinas de equipamentos móveis e de locomotivas", "como": "Destinação usual: Drenagem do óleo + reciclagem do metal ou coprocessamento.", "cuidados": "Luva nitrílica, óculos; escorrer sobre bandeja antes de armazenar", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g4", "nome": "Borra oleosa / lodo de caixa separadora água-óleo (SAO)", "cat": "laranja", "classe": "I – Perigoso", "origem": "Lavadores de veículos, oficinas, pátios de abastecimento", "como": "Destinação usual: Coprocessamento ou tratamento em empresa licenciada.", "cuidados": "Luva, bota e avental impermeáveis; óculos; atenção a espaço confinado", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g5", "nome": "Embalagens contaminadas (óleo, graxa, tintas, químicos)", "cat": "laranja", "classe": "I – Perigoso", "origem": "Oficinas, almoxarifado, pintura, laboratório", "como": "Destinação usual: Devolução ao fornecedor, descontaminação ou coprocessamento.", "cuidados": "Manter tampada; não reutilizar para outro produto; consultar FDS/FISPQ", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g6", "nome": "Lâmpadas fluorescentes e de vapor de mercúrio", "cat": "laranja", "classe": "I – Perigoso", "origem": "Iluminação de pátios, píeres, prédios administrativos", "como": "Destinação usual: Logística reversa / descontaminação em empresa licenciada.", "cuidados": "Não quebrar; caixa original ou rígida; se quebrar, ventilar e recolher com luva", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g7", "nome": "Pilhas e baterias", "cat": "laranja", "classe": "I – Perigoso", "origem": "Rádios, equipamentos portáteis, veículos e locomotivas", "como": "Destinação usual: Logística reversa ao fabricante/importador (CONAMA 401/2008).", "cuidados": "Isolar terminais com fita; baterias chumbo-ácido em pé e em bandeja", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g8", "nome": "Produtos químicos vencidos de laboratório", "cat": "laranja", "classe": "I – Perigoso", "origem": "Laboratório de controle de qualidade de Tubarão", "como": "Destinação usual: Tratamento ou incineração em empresa licenciada.", "cuidados": "Seguir FDS/FISPQ; luva e óculos; não misturar produtos incompatíveis", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g9", "nome": "Equipamentos e óleo com PCB (ascarel)", "cat": "laranja", "classe": "I – Perigoso", "origem": "Transformadores e capacitores antigos (subestações)", "como": "Destinação usual: Descontaminação e incineração licenciada.", "cuidados": "Acesso restrito ao depósito de PCB; manuseio só por equipe autorizada", "status": "Confirmado (Tubarão)", "fonte": "IEMA – Plano de Ação TCA Vale (PCB)"}, {"id": "g10", "nome": "Cartuchos de toner", "cat": "laranja", "classe": "I – Perigoso (tratar como perigoso; confirmar em laudo)", "origem": "Áreas administrativas", "como": "Destinação usual: Logística reversa ao fabricante.", "cuidados": "Não abrir o cartucho; evitar inalar o pó", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g11", "nome": "Resíduos de serviços de saúde (ambulatório)", "cat": "branco", "classe": "Grupos RSS (RDC Anvisa 222/2018)", "origem": "Ambulatório / posto médico", "como": "Destinação usual: Coleta e tratamento por empresa licenciada para RSS.", "cuidados": "Perfurocortantes em caixa rígida; só pessoal treinado", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g12", "nome": "Resíduos de navios (lixo de bordo e oleosos)", "cat": "laranja", "classe": "Varia (oleosos = I)", "origem": "Píeres do porto de Tubarão e Praia Mole", "como": "Coletor: Laranja (oleosos) / conforme tipo. Destinação usual: Retirada por empresa credenciada, conforme procedimento de resíduos de navios.", "cuidados": "Seguir procedimento do porto; não receber sem documentação", "status": "Confirmado (Tubarão)", "fonte": "Vale – Agenda Ambiental 2024 Tubarão/Praia Mole"}, {"id": "g13", "nome": "Eletroeletrônicos (computadores, placas, cabos)", "cat": "laranja", "classe": "I – Perigoso (componentes)", "origem": "Áreas administrativas, automação, TI", "como": "Destinação usual: Logística reversa (Decreto 10.240/2020) ou recicladora licenciada.", "cuidados": "Não desmontar; guardar em local seco", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g14", "nome": "Sucata metálica ferrosa (peças, estruturas, rolos de correia, trilhos)", "cat": "amarelo", "classe": "II A ou II B (conforme laudo)", "origem": "Oficinas, manutenção de pátios, píeres, EFVM", "como": "Destinação usual: Reciclagem (venda para siderurgia/sucateiro licenciado).", "cuidados": "Luva de vaqueta, bota com biqueira; atenção a cantos cortantes e peso", "status": "Confirmado (Vale, geral)", "fonte": "Vale – Gestão de resíduos (ESG)"}, {"id": "g15", "nome": "Sucata de borracha (manta e tiras de correia transportadora)", "cat": "baia", "classe": "II A – Não inerte", "origem": "Correias transportadoras dos pátios, píeres e usinas", "como": "Coletor: Sem cor própria (usar baia identificada; sugestão: cinza). Destinação usual: Reciclagem ou coprocessamento.", "cuidados": "Luva de vaqueta; cuidado com cabos de aço expostos", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g16", "nome": "Pneus inservíveis", "cat": "baia", "classe": "II A – Não inerte", "origem": "Frota leve, caminhões e equipamentos de pátio", "como": "Coletor: Sem cor própria (baia identificada). Destinação usual: Logística reversa (CONAMA 416/2009) – reciclagem ou coprocessamento.", "cuidados": "Armazenar coberto, sem acumular água (dengue)", "status": "Confirmado (Vale, geral)", "fonte": "Vale – Gestão de resíduos (ESG)"}, {"id": "g17", "nome": "Sucata de poliuretano (raspadores de correia, 'pés de pato')", "cat": "vermelho", "classe": "II A – Não inerte", "origem": "Manutenção de correias transportadoras", "como": "Coletor: Vermelho (plástico) ou baia identificada. Destinação usual: Reciclagem ou coprocessamento.", "cuidados": "Luva de vaqueta", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g18", "nome": "Abrasivos usados (rebolos, lixas, discos de corte)", "cat": "cinza", "classe": "II A (I se contaminado com óleo)", "origem": "Oficinas mecânicas e caldeiraria", "como": "Destinação usual: Aterro classe II ou coprocessamento.", "cuidados": "Luva e óculos; discos quebrados podem cortar", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g19", "nome": "Resíduos de soldagem aluminotérmica de trilhos", "cat": "cinza", "classe": "Conforme laudo (provável II A)", "origem": "Manutenção da via férrea (EFVM e ramais internos)", "como": "Destinação usual: Aterro licenciado ou reaproveitamento.", "cuidados": "Esperar esfriar; luva de raspa, óculos, bota", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g20", "nome": "Cabos de fibra ótica", "cat": "cinza", "classe": "II A – Não inerte", "origem": "Telecom e automação", "como": "Destinação usual: Reciclagem especializada.", "cuidados": "Luva; fragmentos de fibra ferem a pele", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g21", "nome": "Vidro (placas e pedaços)", "cat": "verde", "classe": "II B – Inerte", "origem": "Prédios, cabines, janelas de equipamentos", "como": "Destinação usual: Reciclagem.", "cuidados": "Luva anticorte; embalar cacos em caixa rígida", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g22", "nome": "IBC (bombonas de 1.000 L) não contaminados", "cat": "vermelho", "classe": "II A – Não inerte", "origem": "Almoxarifado, áreas de produtos químicos", "como": "Coletor: Vermelho (plástico) / amarelo (grade metálica). Destinação usual: Devolução ao fornecedor ou recondicionamento.", "cuidados": "Confirmar que está limpo; se contaminado, tratar como Classe I", "status": "Confirmado (Tubarão)", "fonte": "UFES/Vale 2017 – logística reversa CMD Tubarão"}, {"id": "g23", "nome": "Madeira limpa (paletes, carretéis, caixotes)", "cat": "preto", "classe": "II A – Não inerte", "origem": "Almoxarifado, recebimento de materiais", "como": "Destinação usual: Reutilização, reciclagem ou biomassa.", "cuidados": "Luva de vaqueta; atenção a pregos", "status": "Confirmado (Vale, geral)", "fonte": "Vale – Gestão de resíduos (ESG)"}, {"id": "g24", "nome": "Dormentes de madeira tratada", "cat": "laranja", "classe": "I – Perigoso (se tratado com creosoto/CCA)", "origem": "Via férrea (EFVM e ramais internos)", "como": "Destinação usual: Coprocessamento ou incineração licenciada; não queimar nem doar.", "cuidados": "Luva e manga longa; evitar contato com a pele", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g25", "nome": "Papel e papelão", "cat": "azul", "classe": "II A – Não inerte", "origem": "Escritórios, almoxarifado, embalagens", "como": "Destinação usual: Reciclagem (cooperativas/associações de catadores).", "cuidados": "Manter seco e limpo", "status": "Confirmado (Vale, geral)", "fonte": "Vale – Gestão de resíduos (ESG)"}, {"id": "g26", "nome": "Plásticos limpos (copos, embalagens, filmes)", "cat": "vermelho", "classe": "II A – Não inerte", "origem": "Escritórios, refeitórios, almoxarifado", "como": "Destinação usual: Reciclagem (cooperativas/associações de catadores).", "cuidados": "Esvaziar e não misturar com orgânico", "status": "Confirmado (Vale, geral)", "fonte": "Vale – Gestão de resíduos (ESG)"}, {"id": "g27", "nome": "Resíduos orgânicos / restos de alimentos", "cat": "marrom", "classe": "II A – Não inerte", "origem": "Refeitórios e copas", "como": "Destinação usual: Compostagem ou aterro sanitário.", "cuidados": "Coletor com tampa; recolhimento diário", "status": "Confirmado (Vale, geral)", "fonte": "Vale – Gestão de resíduos (ESG)"}, {"id": "g28", "nome": "Rejeito comum não reciclável", "cat": "cinza", "classe": "II A – Não inerte", "origem": "Banheiros, varrição, áreas administrativas", "como": "Destinação usual: Aterro sanitário.", "cuidados": "Luva para manuseio de sacos", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g29", "nome": "Lama e sedimentos de bacias de decantação e drenagem (finos de minério/carvão)", "cat": "baia", "classe": "II A (conforme laudo)", "origem": "Pátios de estocagem, drenagem do porto e das usinas", "como": "Coletor: Sem cor própria (destinação a granel). Destinação usual: Retorno ao processo/reprocessamento ou aterro licenciado.", "cuidados": "Bota de PVC, luva; risco de atolamento e afogamento em bacias", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g30", "nome": "Pó de minério/carvão de filtros, varrição e despoeiramento", "cat": "baia", "classe": "II A (conforme laudo)", "origem": "Filtros de manga, precipitadores, varrição de correias", "como": "Coletor: Sem cor própria (destinação a granel). Destinação usual: Retorno ao processo.", "cuidados": "Respirador PFF2, óculos; evitar suspensão de poeira", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g31", "nome": "Mangas de filtro usadas (controle de poeira)", "cat": "cinza", "classe": "II A (conforme laudo)", "origem": "Sistemas de despoeiramento das usinas e pátios", "como": "Destinação usual: Coprocessamento ou aterro licenciado.", "cuidados": "Respirador PFF2, luva; ensacar antes de mover", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g32", "nome": "Refratários usados dos fornos de pelotização", "cat": "baia", "classe": "II A ou II B (conforme laudo)", "origem": "Fornos das usinas de pelotização", "como": "Coletor: Sem cor própria (caçamba identificada). Destinação usual: Reaproveitamento/reciclagem ou aterro licenciado.", "cuidados": "Esperar esfriar; luva de raspa, óculos, PFF2", "status": "Inferido", "fonte": "Norma / prática do setor"}, {"id": "g33", "nome": "Entulho de construção civil (RCC)", "cat": "baia", "classe": "II B – Inerte (classe A, CONAMA 307)", "origem": "Obras e reformas internas", "como": "Coletor: Sem cor própria (caçamba identificada). Destinação usual: Reciclagem de RCC ou aterro de inertes.", "cuidados": "Bota, luva, capacete; não misturar com outros resíduos", "status": "Inferido", "fonte": "Norma / prática do setor"}];
+const SEED_PONTOS=[
+ {id:'p1',nome:'Central de resíduos',area:'Central de resíduos',ref:'Próximo à portaria de cargas',aceita:['azul','vermelho','verde','amarelo','preto','laranja','cinza','baia'],resp:'Equipe de meio ambiente',ex:true},
+ {id:'p2',nome:'Baia de sucata da oficina',area:'Oficina de manutenção',ref:'Fundos da oficina, ao lado do lavador',aceita:['amarelo'],resp:'Supervisor da oficina',ex:true},
+ {id:'p3',nome:'Coletores seletivos do refeitório',area:'Refeitório',ref:'Saída do refeitório',aceita:['azul','vermelho','verde','amarelo','marrom','cinza'],resp:'Facilities',ex:true},
+ {id:'p4',nome:'Abrigo de óleo e contaminados',area:'Oficina de manutenção',ref:'Galpão coberto com bacia de contenção',aceita:['laranja'],resp:'Técnico de lubrificação',ex:true},
+ {id:'p5',nome:'Ponto de pilhas e lâmpadas',area:'Administrativo',ref:'Recepção do prédio administrativo',aceita:['laranja'],resp:'Facilities',ex:true}];
+const SEED_REG=[
+ {id:'r1',data:'2026-12-03',area:'Oficina de manutenção',tipo:'g1',qtd:200,un:'L',ponto:'p4',dest:'Rerrefino',custo:0,resp:'J. Souza',obs:'Troca de óleo dos redutores',ex:true},
+ {id:'r2',data:'2026-12-02',area:'Pelotização',tipo:'g2',qtd:85,un:'kg',ponto:'p4',dest:'Coprocessamento',custo:212.5,resp:'M. Lima',obs:'',ex:true},
+ {id:'r3',data:'2026-11-27',area:'Oficina de manutenção',tipo:'g14',qtd:1250,un:'kg',ponto:'p2',dest:'Reciclagem',custo:0,resp:'J. Souza',obs:'Roletes substituídos',ex:true},
+ {id:'r4',data:'2026-11-21',area:'Pátio de estocagem',tipo:'g15',qtd:430,un:'kg',ponto:'p1',dest:'Coprocessamento',custo:516,resp:'A. Pereira',obs:'Correia do empilhador',ex:true},
+ {id:'r5',data:'2026-11-12',area:'Administrativo',tipo:'g6',qtd:36,un:'un',ponto:'p5',dest:'Descontaminação',custo:97.2,resp:'Facilities',obs:'',ex:true}];
+
+let S={guia:[],pontos:[],registros:[],meta:{seeded:true}};
+let mode='mem';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=(n,d=1)=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:d});
+const fd=iso=>{if(!iso)return'';const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`};
+const hoje=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mesN=ym=>{const[y,m]=ym.split('-');return `${MESES[+m-1]}/${y}`};
+const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const binSvg=(cat,cls='sw')=>{const c=CAT[cat]||CAT.cinza;return `<svg class="${cls}" style="color:${c.cor}" viewBox="0 0 44 52" aria-hidden="true"><use href="#bin"/>${cat==='branco'?'<path d="M6 13h32l-3 35a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="none" stroke="#999" stroke-width="1"/>':''}</svg>`};
+const tipo=id=>S.guia.find(g=>g.id===id),ponto=id=>S.pontos.find(p=>p.id===id);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+
+/* ---------- armazenamento ---------- */
+const KEYS=['guia','pontos','registros','meta'];
+const q={};
+function save(k){
+ if(mode==='db'){const body=k==='meta'?{...S.meta}:{items:S[k]};q[k]=(q[k]||Promise.resolve()).then(()=>db.doc(`data/users/${uid}/${k}`).set(JSON.parse(JSON.stringify(body)))).catch(e=>{toast(e&&e.code==='quota_exceeded'?'Espaço cheio: exporte um backup e apague registros antigos.':'Não foi possível salvar agora. Tente de novo.')});}
+ else if(mode==='local'){try{localStorage.setItem('tma-'+k,JSON.stringify(k==='meta'?S.meta:S[k]))}catch(e){aviso('Não foi possível salvar neste navegador. Exporte um backup para não perder dados.')}}
+}
+const saveAll=()=>KEYS.forEach(save);
+function aviso(t){const a=$('#aviso');a.textContent=t;a.classList.add('on')}
+function seed(){S.guia=SEED_GUIA.map(x=>({...x}));S.pontos=SEED_PONTOS.map(x=>({...x}));S.registros=SEED_REG.map(x=>({...x}));S.meta={seeded:true}}
+function loadLocal(){
+ mode='local';
+ try{const m=localStorage.getItem('tma-meta');
+  if(!m){seed();saveAll()}else{S.meta=JSON.parse(m);for(const k of ['guia','pontos','registros'])S[k]=JSON.parse(localStorage.getItem('tma-'+k)||'[]')}
+ }catch(e){mode='mem';seed();aviso('Este navegador não deixa salvar dados: eles serão perdidos ao fechar. Exporte um backup.')}
+}
+function init(){
+ loadLocal();
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ render();
+}
+let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;rAjustes()});
+window.addEventListener('appinstalled',()=>{instEv=null;rAjustes();toast('App instalado')});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ let had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toast('App atualizado. Feche e abra de novo para ver a versão nova.');had=true});
+}
+
+/* ---------- telas ---------- */
+let catG='',view='inicio';
+function rota(){view=(location.hash||'#inicio').slice(1);if(!document.getElementById('v-'+view))view='inicio';
+ $$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
+ $$('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ window.scrollTo(0,0);render()}
+function render(){
+ $('#bins').innerHTML=CATS.filter(c=>!c.sem).map(c=>`<button class="bin" data-cat="${c.id}" aria-label="Guia: ${esc(c.nome)}">${binSvg(c.id,'')}<span>${esc(c.nome)}</span></button>`).join('');
+ rInicio();rGuia();rPontos();rRegs();rResumo();rAjustes();
+}
+function guiaItem(g){
+ const ps=S.pontos.filter(p=>(p.aceita||[]).includes(g.cat)).map(p=>esc(p.nome)).join(', ')||'Nenhum ponto cadastrado para esta cor';
+ return `<div class="item">${binSvg(g.cat)}<div class="t">${esc(g.nome)}</div>
+ <div class="m"><span class="badge cl ${perig(g.classe)?'c1':''}">${esc(g.classe||'Classe não informada')}</span> ${g.cat==='baia'?'Baia identificada':'Coletor '+esc((CAT[g.cat]||{}).nome||'')}</div>
+ <div class="m">${esc(g.origem)}</div>
+ <details><summary>Como descartar</summary><div class="dl"><div><b>Como descartar</b>${esc(g.como)}</div><div><b>Cuidados e EPI</b>${esc(g.cuidados)}</div><div><b>Pontos que aceitam</b>${ps}</div>${g.fonte||g.status?`<div><b>Fonte</b>${esc([g.status,g.fonte].filter(Boolean).join(', '))}</div>`:''}</div>
+ <div class="acts"><button class="btn sm" data-edit="guia" data-id="${esc(g.id)}">Editar</button><button class="btn sm dang" data-del="guia" data-id="${esc(g.id)}">Excluir</button></div></details></div>`}
+function busca(t){const n=norm(t).trim();if(!n)return[];const ws=n.split(/\s+/);return S.guia.filter(g=>{const h=norm([g.nome,g.origem,g.como,g.cuidados,(CAT[g.cat]||{}).nome].join(' '));return ws.every(w=>h.includes(w))})}
+function rInicio(){
+ const t=$('#q').value,r=busca(t);
+ $('#res-busca').innerHTML=t.trim()?`<h2>${r.length?'Resultados':'Nada encontrado'}</h2>${r.length?`<div class="list" style="margin-bottom:16px">${r.map(guiaItem).join('')}</div>`:`<p class="note">Tente outra palavra ou <a href="#assistente">pergunte ao assistente</a>.</p>`}`:'';
+ const u=[...S.registros].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
+ $('#ultimos').innerHTML=u.length?u.map(regItem).join(''):`<div class="empty">Nenhum registro ainda. Toque em Registrar resíduo para lançar o primeiro.</div>`;
+}
+function rGuia(){
+ $('#chips-guia').innerHTML=`<button class="chip" data-cg="" aria-pressed="${!catG}">Todas</button>`+CATS.map(c=>`<button class="chip" data-cg="${c.id}" aria-pressed="${catG===c.id}"><span class="dot" style="background:${c.cor}"></span>${esc(c.nome)}</button>`).join('');
+ const t=$('#qg').value;let l=t.trim()?busca(t):[...S.guia];if(catG)l=l.filter(g=>g.cat===catG);
+ l.sort((a,b)=>CATS.findIndex(c=>c.id===a.cat)-CATS.findIndex(c=>c.id===b.cat)||a.nome.localeCompare(b.nome));
+ $('#n-guia').textContent=`${l.length} tipo${l.length===1?'':'s'}`;
+ $('#l-guia').innerHTML=l.length?l.map(guiaItem).join(''):`<div class="empty">Nenhum tipo nesta cor. Toque em Novo tipo para cadastrar.</div>`;
+}
+function rPontos(){
+ $('#l-pontos').innerHTML=S.pontos.length?S.pontos.map(p=>`<div class="item"><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="var(--sea)" stroke-width="2"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+ <div class="t">${esc(p.nome)} ${p.ex?'<span class="badge ex">Exemplo</span>':''}</div><div class="m">${esc(p.area)}${p.ref?', '+esc(p.ref):''}</div>
+ <div class="m row" style="gap:4px">${(p.aceita||[]).map(c=>`<span class="dot" title="${esc((CAT[c]||{}).nome)}" style="background:${(CAT[c]||CAT.cinza).cor}"></span>`).join('')} <span>${(p.aceita||[]).map(c=>esc((CAT[c]||{}).nome)).join(', ')}</span></div>
+ <div class="m" style="grid-column:2">Responsável: ${esc(p.resp||'não informado')}</div>
+ <div class="acts"><button class="btn sm" data-edit="pontos" data-id="${esc(p.id)}">Editar</button><button class="btn sm dang" data-del="pontos" data-id="${esc(p.id)}">Excluir</button></div></div>`).join(''):`<div class="empty">Nenhum ponto de coleta. Cadastre o primeiro para o guia indicar onde descartar.</div>`;
+}
+function regItem(r){const g=tipo(r.tipo)||{nome:'Tipo removido',cat:'cinza'},p=ponto(r.ponto);
+ return `<div class="item">${binSvg(g.cat)}<div class="t row" style="gap:6px"><span class="sp">${esc(g.nome)}</span><span style="white-space:nowrap">${esc(num(r.qtd,2))} ${esc(r.un)}</span></div>
+ <div class="m">${fd(r.data)}, ${esc(r.area)}${p?', '+esc(p.nome):''} ${r.ex?'<span class="badge ex">Exemplo</span>':''}</div>
+ <div class="m">${esc(r.dest||'Destino não informado')}, <span style="white-space:nowrap">${brl(r.custo)}</span>${r.resp?', '+esc(r.resp):''}${r.obs?'. '+esc(r.obs):''}</div>
+ <div class="acts"><button class="btn sm" data-edit="registros" data-id="${esc(r.id)}">Editar</button><button class="btn sm dang" data-del="registros" data-id="${esc(r.id)}">Excluir</button></div></div>`}
+function filtraRegs(){const m=$('#fr-mes').value,t=norm($('#fr-q').value).trim();
+ return [...S.registros].filter(r=>(!m||r.data.startsWith(m))&&(!t||norm([r.area,(tipo(r.tipo)||{}).nome,r.resp,r.dest,r.obs].join(' ')).includes(t))).sort((a,b)=>b.data.localeCompare(a.data))}
+function rRegs(){
+ const sel=$('#fr-mes'),cur=sel.value,ms=[...new Set(S.registros.map(r=>r.data.slice(0,7)))].sort().reverse();
+ sel.innerHTML=`<option value="">Todos</option>`+ms.map(m=>`<option value="${esc(m)}">${esc(mesN(m))}</option>`).join('');sel.value=ms.includes(cur)?cur:'';
+ const l=filtraRegs();$('#n-reg').textContent=`${l.length} registro${l.length===1?'':'s'}, ${brl(l.reduce((s,r)=>s+(+r.custo||0),0))}`;
+ $('#l-registros').innerHTML=l.length?l.map(regItem).join(''):`<div class="empty">Nenhum registro neste filtro.</div>`;
+}
+function periodo(){const p=$('#rs-per').value,h=hoje();
+ if(p==='mes')return S.registros.filter(r=>r.data.slice(0,7)===h.slice(0,7));
+ if(p==='12'){const d=new Date();d.setMonth(d.getMonth()-11);const lim=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;return S.registros.filter(r=>r.data.slice(0,7)>=lim)}
+ return S.registros}
+const kg=r=>r.un==='kg'?+r.qtd||0:r.un==='t'?(+r.qtd||0)*1000:0;
+function agrega(){const l=periodo(),cat={},mes={},dest={};
+ for(const r of l){const g=tipo(r.tipo);const c=g?g.cat:'cinza';cat[c]=(cat[c]||0)+kg(r);mes[r.data.slice(0,7)]=(mes[r.data.slice(0,7)]||0)+(+r.custo||0);const d=r.dest||'Não informado';dest[d]=(dest[d]||0)+(+r.custo||0)}
+ return{l,cat,mes,dest}}
+function bars(el,o,fmt,lab,cor){const e=Object.entries(o).filter(x=>x[1]>0);const mx=Math.max(1,...e.map(x=>x[1]));
+ el.innerHTML=e.length?e.map(([k,v])=>`<div class="bar"><span>${esc(lab(k))}</span><span class="tr"><i style="width:${(v/mx*100).toFixed(1)}%;${cor?`background:${cor(k)}`:''}"></i></span><span class="v">${esc(fmt(v))}</span></div>`).join(''):`<p class="note">Sem dados no período.</p>`}
+function rResumo(){const{l,cat,mes,dest}=agrega();
+ const sum=u=>l.filter(r=>r.un===u).reduce((s,r)=>s+(+r.qtd||0),0);
+ $('#kpis').innerHTML=[[num(l.reduce((s,r)=>s+kg(r),0),0)+' kg','Massa'],[num(sum('L'),0)+' L','Líquidos'],[num(sum('un'),0)+' un','Unidades'],[brl(l.reduce((s,r)=>s+(+r.custo||0),0)),`Custo em ${l.length} registro${l.length===1?'':'s'}`]].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ const oc={};CATS.forEach(c=>{if(cat[c.id])oc[c.id]=cat[c.id]});
+ bars($('#b-cat'),oc,v=>num(v,0)+' kg',k=>CAT[k].nome,k=>k==='branco'?'#c9c9c9':CAT[k].cor);
+ const om={};Object.keys(mes).sort().forEach(k=>om[k]=mes[k]);bars($('#b-mes'),om,brl,mesN);
+ bars($('#b-dest'),dest,brl,k=>k);
+}
+function rAjustes(){
+ $('#st-store').textContent=mode==='local'?'Só neste aparelho, dentro do navegador. Nada é enviado para a internet e ninguém mais vê seus registros. Outros aparelhos não veem estes dados: exporte um backup com frequência, principalmente antes de limpar o navegador ou trocar de celular.':'Só na memória desta aba: os dados serão perdidos ao fechar. Exporte um backup.';
+ const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ $('#n-inst').textContent=inst?'O app já está instalado neste aparelho e funciona sem internet.':/iphone|ipad|ipod/i.test(navigator.userAgent)?'No iPhone, abra este site no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':instEv?'Toque no botão para adicionar o app à tela inicial. Depois ele abre sem internet.':'No Android, abra o menu do Chrome (três pontos) e toque em Instalar app ou Adicionar à tela inicial.';
+ $('#b-inst').hidden=!instEv||inst;
+ const n=S.pontos.filter(x=>x.ex).length+S.registros.filter(x=>x.ex).length;
+ $('#n-ex').textContent=n?`Há ${n} itens de exemplo (pontos e registros marcados como Exemplo). O guia de descarte é a base de referência e não é apagado.`:'Não há itens de exemplo.';
+ $('#b-apagar').disabled=!n;
+}
+
+/* ---------- formulários ---------- */
+const FORMS={
+ guia:{tit:'tipo de resíduo',f:[['nome','Nome','text',1],['cat','Coletor (cor)','cat'],['classe','Classe NBR 10004','classe'],['origem','Onde é gerado','area'],['como','Como descartar','area'],['cuidados','Cuidados e EPI','area'],['status','Situação da informação','sel',0,['Confirmado (Tubarão)','Confirmado (Vale, geral)','Inferido','Validado pela área'].map(x=>[x,x])],['fonte','Fonte','text']]},
+ pontos:{tit:'ponto de coleta',f:[['nome','Nome','text',1],['area','Área ou setor','list'],['ref','Referência de localização','text'],['aceita','Tipos aceitos','cats'],['resp','Responsável','text']]},
+ registros:{tit:'registro',f:[['data','Data','date',1],['area','Área','list',1],['tipo','Tipo de resíduo','tipo',1],['qtd','Quantidade','qtd',1],['ponto','Ponto de coleta','ponto'],['dest','Destino','sel',0,DESTINOS.map(d=>[d,d])],['custo','Custo (R$)','money'],['resp','Responsável','text'],['obs','Observação','area']]}
+};
+function fieldHtml([k,lab,t,req,opts],v){const id='fx-'+k,r=req?' required':'';
+ if(t==='area')return `<div class="field"><label for="${id}">${lab}</label><textarea id="${id}" name="${k}"${r}>${esc(v)}</textarea></div>`;
+ if(t==='cat')return `<div class="field"><label for="${id}">${lab}</label><select id="${id}" name="${k}">${CATS.map(c=>`<option value="${c.id}"${v===c.id?' selected':''}>${esc(c.nome)}${c.sem?'':' ('+c.id+')'}</option>`).join('')}</select></div>`;
+ if(t==='sel')return `<div class="field"><label for="${id}">${lab}</label><select id="${id}" name="${k}"><option value="">Selecione</option>${opts.map(([a,b])=>`<option value="${esc(a)}"${v===a?' selected':''}>${esc(b)}</option>`).join('')}</select></div>`;
+ if(t==='classe')return `<div class="field"><label for="${id}">${lab}</label><input id="${id}" name="${k}" list="dl-cl" value="${esc(v)}"><datalist id="dl-cl">${CLASSES.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>`;
+ if(t==='cats')return `<div class="field"><span style="font-size:14px;font-weight:600">${lab}</span><div class="cks">${CATS.map(c=>`<label><input type="checkbox" name="${k}" value="${c.id}"${(v||[]).includes(c.id)?' checked':''}><span class="dot" style="background:${c.cor}"></span>${esc(c.nome)}</label>`).join('')}</div></div>`;
+ if(t==='tipo')return `<div class="field"><label for="${id}">${lab}</label><select id="${id}" name="${k}"${r}><option value="">Selecione</option>${[...S.guia].sort((a,b)=>a.nome.localeCompare(b.nome)).map(g=>`<option value="${esc(g.id)}"${v===g.id?' selected':''}>${esc(g.nome)}</option>`).join('')}</select></div>`;
+ if(t==='ponto')return `<div class="field"><label for="${id}">${lab}</label><select id="${id}" name="${k}"><option value="">Não informado</option>${S.pontos.map(p=>`<option value="${esc(p.id)}"${v===p.id?' selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>`;
+ if(t==='list')return `<div class="field"><label for="${id}">${lab}</label><input id="${id}" name="${k}" list="dl-areas" value="${esc(v)}"${r}><datalist id="dl-areas">${[...new Set([...AREAS,...S.pontos.map(p=>p.area),...S.registros.map(x=>x.area)])].map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>`;
+ if(t==='qtd')return `<div class="two"><div class="field"><label for="${id}">${lab}</label><input id="${id}" name="qtd" type="number" inputmode="decimal" min="0" step="any" value="${esc(v)}" required></div><div class="field"><label for="fx-un">Unidade</label><select id="fx-un" name="un">${UNID.map(u=>`<option${(cur.un||'kg')===u?' selected':''}>${u}</option>`).join('')}</select></div></div>`;
+ if(t==='money')return `<div class="field"><label for="${id}">${lab}</label><input id="${id}" name="${k}" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v)}"></div>`;
+ return `<div class="field"><label for="${id}">${lab}</label><input id="${id}" name="${k}" type="${t}" value="${esc(v)}"${r}></div>`}
+let cur={};
+function sheet(html){$('#pan').innerHTML=html;$('#sheet').classList.add('on');setTimeout(()=>{const f=$('#pan input,#pan select,#pan textarea,#pan button');f&&f.focus()},50)}
+function fecha(){$('#sheet').classList.remove('on')}
+function abreForm(k,id,pre){const F=FORMS[k];cur=id?{...S[k].find(x=>x.id===id)}:{...(pre||{})};
+ if(k==='registros'&&!id){cur.data=cur.data||hoje();cur.un=cur.un||'kg'}
+ sheet(`<form id="fx" data-k="${k}"><h2>${id?'Editar':'Novo'} ${F.tit}</h2><div style="height:12px"></div>${F.f.map(f=>fieldHtml(f,cur[f[0]]??'')).join('')}
+ <div class="row"><button class="btn pri" type="submit">Salvar</button><button class="btn" type="button" data-close>Cancelar</button></div></form>`)}
+function salvaForm(f){const k=f.dataset.k,fd_=new FormData(f),o={...cur};
+ for(const[fk,,t]of FORMS[k].f){if(t==='cats')o[fk]=fd_.getAll(fk);else if(t==='qtd'){o.qtd=parseFloat(fd_.get('qtd'))||0;o.un=fd_.get('un')}else if(t==='money')o[fk]=parseFloat(fd_.get(fk))||0;else o[fk]=String(fd_.get(fk)??'').trim()}
+ if(o.id){const i=S[k].findIndex(x=>x.id===o.id);S[k][i]=o}else{o.id=nid(k[0]);S[k].push(o)}
+ save(k);fecha();render();toast('Salvo')}
+function pedeExcluir(k,id){const x=S[k].find(y=>y.id===id);if(!x)return;
+ const nm=k==='registros'?`o registro de ${fd(x.data)}`:`"${esc(x.nome)}"`;
+ const uso=k==='guia'?S.registros.filter(r=>r.tipo===id).length:k==='pontos'?S.registros.filter(r=>r.ponto===id).length:0;
+ sheet(`<h2>Excluir ${nm}?</h2><p class="note">${uso?`${uso} registro(s) usam este item e vão mostrar "removido".`:'Esta ação não pode ser desfeita, exceto por um backup.'}</p><div class="row"><button class="btn dang" data-confirm-del="${k}" data-id="${esc(id)}">Excluir</button><button class="btn" data-close>Cancelar</button></div>`)}
+
+/* ---------- exportação ---------- */
+const csvC=v=>{const s=typeof v==='number'?String(v).replace('.',','):String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function csv(k){let h,rows;
+ if(k==='guia'){h=['Nome','Coletor','Classe','Onde é gerado','Como descartar','Cuidados e EPI','Situação','Fonte'];rows=S.guia.map(g=>[g.nome,(CAT[g.cat]||{}).nome,g.classe,g.origem,g.como,g.cuidados,g.status,g.fonte])}
+ else if(k==='pontos'){h=['Nome','Área','Referência','Aceita','Responsável','Exemplo'];rows=S.pontos.map(p=>[p.nome,p.area,p.ref,(p.aceita||[]).map(c=>(CAT[c]||{}).nome).join(', '),p.resp,p.ex?'sim':''])}
+ else if(k==='registros'){h=['Data','Área','Tipo de resíduo','Coletor','Classe','Quantidade','Unidade','Ponto de coleta','Destino','Custo (R$)','Responsável','Observação','Exemplo'];rows=filtraRegs().map(r=>{const g=tipo(r.tipo)||{};return[fd(r.data),r.area,g.nome||'removido',(CAT[g.cat]||{}).nome||'',g.classe||'',+r.qtd||0,r.un,(ponto(r.ponto)||{}).nome||'',r.dest,+r.custo||0,r.resp,r.obs,r.ex?'sim':'']})}
+ else{const{cat,mes,dest}=agrega();h=['Grupo','Item','Valor','Unidade'];rows=[...Object.entries(cat).map(([c,v])=>['Categoria',(CAT[c]||{}).nome,v,'kg']),...Object.entries(mes).sort().map(([m,v])=>['Mês',mesN(m),v,'R$']),...Object.entries(dest).map(([d,v])=>['Destino',d,v,'R$'])]}
+ return '﻿'+[h,...rows].map(r=>r.map(csvC).join(';')).join('\r\n')}
+function baixa(nome,txt,mime){
+ const blob=new Blob([txt],{type:mime}),url=URL.createObjectURL(blob);
+ let file=null;try{file=new File([blob],nome,{type:mime})}catch(_){}
+ const podeComp=file&&navigator.canShare&&navigator.canShare({files:[file]});
+ sheet(`<h2>${esc(nome)}</h2><p class="note">Baixe o arquivo${podeComp?' ou compartilhe (Drive, WhatsApp, e-mail)':''}. Se nenhum funcionar, copie o conteúdo e cole num arquivo com esse nome.</p><div class="row"><a class="btn pri" id="dl-a" href="${url}" download="${esc(nome)}" style="text-decoration:none">Baixar arquivo</a>${podeComp?'<button class="btn" id="dl-sh">Compartilhar</button>':''}<button class="btn" data-close>Fechar</button></div><details style="margin-top:10px"><summary class="note">Copiar o conteúdo</summary><textarea class="copy" readonly>${esc(txt)}</textarea><div class="row" style="margin-top:10px"><button class="btn" data-copy>Copiar</button></div></details>`);
+ $('#dl-a').addEventListener('click',()=>setTimeout(()=>toast('Arquivo pronto: '+nome),300));
+ if(podeComp)$('#dl-sh').onclick=()=>navigator.share({files:[file],title:nome}).catch(()=>{});
+}
+const carimbo=()=>hoje().split('-').reverse().join('-');
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+ if(d.cat){catG=d.cat;$('#qg').value='';location.hash='#guia';rGuia();return}
+ if('cg' in d){catG=d.cg;rGuia();return}
+ if(d.gotoCat){catG=d.gotoCat;$('#qg').value=''}
+ if(d.new){let pre;try{pre=d.pre?JSON.parse(d.pre):null}catch(_){}abreForm(d.new,null,pre);return}
+ if(d.edit){abreForm(d.edit,d.id);return}
+ if(d.del){pedeExcluir(d.del,d.id);return}
+ if(d.confirmDel){S[d.confirmDel]=S[d.confirmDel].filter(x=>x.id!==d.id);save(d.confirmDel);fecha();render();toast('Excluído');return}
+ if('close' in d){fecha();return}
+ if('copy' in d){const ta=$('#pan textarea');navigator.clipboard.writeText(ta.value).then(()=>toast('Copiado')).catch(()=>{ta.select();toast('Selecionado: use Copiar do teclado')});return}
+ if(d.csv){baixa(`${d.csv}-${carimbo()}.csv`,csv(d.csv),'text/csv;charset=utf-8');return}
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')fecha()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
+document.addEventListener('submit',e=>{if(e.target.id==='fx'){e.preventDefault();salvaForm(e.target)}});
+$('#f-busca').addEventListener('submit',e=>{e.preventDefault();rInicio()});
+$('#q').addEventListener('input',rInicio);$('#qg').addEventListener('input',rGuia);
+$('#fr-mes').addEventListener('change',rRegs);$('#fr-q').addEventListener('input',rRegs);$('#rs-per').addEventListener('change',rResumo);
+$('#b-exp').addEventListener('click',()=>baixa(`backup-descarte-${carimbo()}.json`,JSON.stringify({app:'descarte-tubarao',versao:1,exportado:new Date().toISOString(),guia:S.guia,pontos:S.pontos,registros:S.registros,meta:S.meta},null,1),'application/json'));
+$('#b-imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!Array.isArray(o.guia)||!Array.isArray(o.pontos)||!Array.isArray(o.registros))throw 0;
+  const clean=a=>a.filter(x=>x&&typeof x==='object'&&typeof x.id==='string');
+  sheet(`<h2>Importar backup?</h2><p class="note">O arquivo tem ${o.guia.length} tipos, ${o.pontos.length} pontos e ${o.registros.length} registros. Os dados atuais serão substituídos.</p><div class="row"><button class="btn pri" id="ok-imp">Importar</button><button class="btn" data-close>Cancelar</button></div>`);
+  $('#ok-imp').onclick=()=>{S.guia=clean(o.guia);S.pontos=clean(o.pontos);S.registros=clean(o.registros);S.meta={seeded:true};saveAll();fecha();render();toast('Backup importado')};
+ }catch(_){toast('Arquivo inválido: escolha um backup JSON exportado por este app.')}});
+$('#b-apagar').addEventListener('click',()=>sheet(`<h2>Apagar exemplos?</h2><p class="note">Remove os pontos e registros marcados como Exemplo. Seus próprios dados e o guia ficam.</p><div class="row"><button class="btn dang" id="ok-ap">Apagar exemplos</button><button class="btn" data-close>Cancelar</button></div>`)||($('#ok-ap').onclick=()=>{S.pontos=S.pontos.filter(x=>!x.ex);S.registros=S.registros.filter(x=>!x.ex);save('pontos');save('registros');fecha();render();toast('Exemplos apagados')}));
+window.addEventListener('hashchange',rota);
+$('#b-inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;rAjustes()});
+rota();init();
+}
+</script>
+</body>
+</html>
