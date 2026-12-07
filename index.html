@@ -326,6 +326,7 @@ function loadLocal(){
 }
 function init(){
  loadLocal();
+ if(typeof migraPro==='function')migraPro();
  loadFotos().then(render);
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  render();
