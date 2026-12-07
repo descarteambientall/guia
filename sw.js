@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   const chave = req.mode === 'navigate' ? './index.html' : req;
   e.respondWith(caches.open(VERSAO).then(async c => {
     const salvo = await c.match(chave, {ignoreSearch: true});
-    const rede = fetch(req, {cache: 'no-cache'}).then(r => { if (r && r.ok) c.put(chave, r.clone()); return r; }).catch(() => salvo);
+    const rede = fetch(req.mode === 'navigate' ? req.url : req, {cache: 'no-cache'}).then(r => { if (r && r.ok) c.put(chave, r.clone()); return r; }).catch(() => salvo);
     if (salvo) { e.waitUntil(rede); return salvo; }
     return rede;
   }));
