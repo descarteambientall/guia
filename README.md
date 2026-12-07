@@ -1,4 +1,4 @@
-# Descarte Tubarão
+# Guia de descarte e pontos de coleta
 
 Guia de descarte e pontos de coleta para celular. Funciona sem internet e pode ser instalado na tela inicial (PWA).
 
