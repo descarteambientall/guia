@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Descarte Tubarão</title>
-<meta name="description" content="Guia de descarte e registro de resíduos, funciona offline.">
+<meta name="description" content="Guia de descarte e pontos de coleta, funciona offline.">
 <meta name="theme-color" content="#0e4a57">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -140,7 +140,7 @@ textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;b
  <symbol id="bin" viewBox="0 0 44 52"><rect x="3" y="4" width="38" height="8" rx="3" fill="currentColor"/><rect x="3" y="9" width="38" height="3" fill="#000" opacity=".18"/><rect x="16" y="1" width="12" height="5" rx="2" fill="currentColor"/><path d="M6 13h32l-3 35a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M28 13h10l-3 35a3 3 0 0 1-3 3h-5z" fill="#000" opacity=".15"/><path d="M9 14h3l2 34h-2a3 3 0 0 1-3-3z" fill="#fff" opacity=".25"/><path d="M17 26l3 3 7-7" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
 </svg>
 <header class="top"><div class="wrap">
- <div class="brand">Descarte Tubarão<small>Guia e registro de resíduos</small></div>
+ <div class="brand">Descarte Tubarão<small>Guia de descarte e pontos de coleta</small></div>
  <a class="icon-btn" href="#ajustes" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
 </div></header>
 
@@ -152,11 +152,9 @@ textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;b
  </div></div>
  <div class="wrap"><main>
   <div id="res-busca"></div>
-  <div class="row" style="margin-top:4px"><button class="btn pri" data-new="registros">Registrar resíduo</button><a class="btn" href="#guia" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)">Ver o guia completo</a></div>
+  <div class="row" style="margin-top:4px"><a class="btn pri" href="#pontos" style="display:flex;align-items:center;text-decoration:none">Ver pontos de descarte</a><a class="btn" href="#guia" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)">Ver o guia completo</a></div>
   <p class="disc">As orientações deste app seguem o guia interno PRO-022144 (Rev. 15), a ABNT NBR 10004 e a Resolução CONAMA 275. Confirme sempre com o procedimento interno de resíduos da sua área antes de descartar.</p>
-  <div class="row"><h2 class="sp">Últimos registros</h2><a href="#registros" class="note">Ver todos</a></div>
-  <div class="list" id="ultimos"></div>
- </main></div>
+  </main></div>
 </section>
 
 <div class="wrap"><main>
@@ -177,26 +175,7 @@ textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;b
  <div class="list" id="l-pontos"></div>
 </section>
 
-<section class="view" id="v-registros">
- <h1>Registros de geração</h1>
- <div class="two" style="margin-top:12px">
-  <div class="field"><label for="fr-mes">Mês</label><select id="fr-mes"></select></div>
-  <div class="field"><label for="fr-q">Buscar</label><input id="fr-q" type="search" placeholder="Área, tipo, responsável"></div>
- </div>
- <div class="row"><button class="btn pri sm" data-new="registros">Novo registro</button><button class="btn sm" data-csv="registros">Exportar CSV</button><span class="sp"></span><span class="note" id="n-reg"></span></div>
- <div class="list" id="l-registros"></div>
-</section>
 
-<section class="view" id="v-resumo">
- <h1>Resumo</h1>
- <div class="field" style="margin-top:12px"><label for="rs-per">Período</label><select id="rs-per"><option value="mes">Mês atual</option><option value="12">Últimos 12 meses</option><option value="tudo">Tudo</option></select></div>
- <div class="kpis" id="kpis"></div>
- <div class="row"><h2 class="sp">Por categoria (kg)</h2><button class="btn sm" data-csv="resumo">Exportar CSV</button></div>
- <div class="bars" id="b-cat"></div>
- <h2>Custo por mês</h2><div class="bars" id="b-mes"></div>
- <h2>Por destino (custo)</h2><div class="bars" id="b-dest"></div>
- <p class="note">Quantidades em litros e unidades aparecem nos totais acima e não entram nas barras em kg.</p>
-</section>
 
 <section class="view" id="v-assistente">
  <h1>Assistente</h1>
@@ -207,22 +186,19 @@ textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;b
  <h1>Configurações</h1>
  <div class="card"><h3>Onde seus dados ficam</h3><p id="st-store" class="note"></p></div>
  <div class="card" id="c-inst"><h3>Instalar no celular</h3><p class="note" id="n-inst"></p><button class="btn pri" id="b-inst" hidden>Instalar app</button></div>
- <div class="card"><h3>Backup</h3><p class="note">Guarda guia, pontos e registros num arquivo JSON. Importar substitui todos os dados atuais.</p>
+ <div class="card"><h3>Backup</h3><p class="note">Guarda guia, pontos e fotos num arquivo JSON. Importar substitui todos os dados atuais.</p>
   <div class="row"><button class="btn pri" id="b-exp">Exportar backup (JSON)</button><label class="btn" style="display:flex;align-items:center">Importar backup<input type="file" id="b-imp" accept="application/json,.json" hidden></label></div></div>
- <div class="card"><h3>Exportar CSV</h3><div class="row"><button class="btn sm" data-csv="guia">Guia</button><button class="btn sm" data-csv="pontos">Pontos</button><button class="btn sm" data-csv="registros">Registros</button><button class="btn sm" data-csv="resumo">Resumo</button></div></div>
+ <div class="card"><h3>Exportar CSV</h3><div class="row"><button class="btn sm" data-csv="guia">Guia</button><button class="btn sm" data-csv="pontos">Pontos</button></div></div>
  <div class="card"><h3>Dados de exemplo</h3><p class="note" id="n-ex"></p><button class="btn dang" id="b-apagar">Apagar exemplos</button></div>
  <div class="card"><h3>Sobre as orientações</h3><p class="note">Cores de coleta pela Resolução CONAMA 275/2001. Classes pela ABNT NBR 10004 (I perigoso; II A não inerte; II B inerte). O guia foi atualizado com o PRO-022144, Guia para Segregação, Armazenamento e Destinação de Resíduos Sólidos (Rev. 15, 12/06/2026): classe, coletor, destinação interna, disposição final e acondicionamento. O Catálogo PRO-022144 traz os 1.632 nomes populares do documento. Tipos sem correspondência no PRO continuam com a fonte da pesquisa pública. A NBR 10004:2024 entra em vigor em 01/01/2027 e muda a forma de classificar; revise as classes com o seu procedimento interno. Este app não é oficial e não usa marca de nenhuma empresa.</p></div>
 </section>
 </main></div>
 
-<button class="fab" data-new="registros" aria-label="Registrar resíduo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Registrar</button>
 
 <nav class="tabs" aria-label="Seções"><div class="wrap">
  <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
  <a href="#guia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Guia</a>
  <a href="#pontos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Pontos</a>
- <a href="#registros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Registros</a>
- <a href="#resumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumo</a>
 </div></nav>
 
 <div id="sheet" role="dialog" aria-modal="true"><div class="pan" id="pan"></div></div>
@@ -348,7 +324,7 @@ function rota(){view=(location.hash||'#inicio').slice(1);if(!document.getElement
  window.scrollTo(0,0);render()}
 function render(){
  $('#bins').innerHTML=CATS.filter(c=>!c.sem).map(c=>`<button class="bin" data-cat="${c.id}" aria-label="Guia: ${esc(c.nome)}">${binSvg(c.id,'')}<span>${esc(c.nome)}</span></button>`).join('');
- rInicio();rGuia();rPontos();rRegs();rResumo();rAjustes();
+ rInicio();rGuia();rPontos();rAjustes();
 }
 function guiaItem(g){
  const ps=S.pontos.filter(p=>(p.aceita||[]).includes(g.cat)).map(p=>esc(p.nome)).join(', ')||'Nenhum ponto cadastrado para esta cor';
@@ -362,8 +338,6 @@ function rInicio(){
  const t=$('#q').value,r=busca(t);
  $('#res-busca').innerHTML=t.trim()?`<h2>${r.length?'Resultados':'Nada encontrado'}</h2>${r.length?`<div class="list" style="margin-bottom:16px">${r.map(guiaItem).join('')}</div>`:`<p class="note">Tente outra palavra ou <a href="#assistente">pergunte ao assistente</a>.</p>`}`:'';
  if(t.trim()&&PRO){const pl=proBusca(t);if(pl.length)$('#res-busca').insertAdjacentHTML('beforeend',`<div class="row"><h2 class="sp">No PRO-022144</h2><a href="#guia" class="note" data-pro-ver="${esc(t)}">Ver ${pl.length>8?'todos os '+pl.length:'no catálogo'}</a></div><div class="list" style="margin-bottom:16px">${pl.slice(0,8).map(proItem).join('')}</div>`)}
- const u=[...S.registros].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
- $('#ultimos').innerHTML=u.length?u.map(regItem).join(''):`<div class="empty">Nenhum registro ainda. Toque em Registrar resíduo para lançar o primeiro.</div>`;
 }
 function rGuia(){
  $$('[data-gmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gmode===gmode)));$('#g-meu').hidden=gmode!=='meu';$('#g-pro').hidden=gmode!=='pro';
@@ -424,8 +398,8 @@ function rAjustes(){
  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  $('#n-inst').textContent=inst?'O app já está instalado neste aparelho e funciona sem internet.':/iphone|ipad|ipod/i.test(navigator.userAgent)?'No iPhone, abra este site no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':instEv?'Toque no botão para adicionar o app à tela inicial. Depois ele abre sem internet.':'No Android, abra o menu do Chrome (três pontos) e toque em Instalar app ou Adicionar à tela inicial.';
  $('#b-inst').hidden=!instEv||inst;
- const n=S.pontos.filter(x=>x.ex).length+S.registros.filter(x=>x.ex).length;
- $('#n-ex').textContent=n?`Há ${n} itens de exemplo (pontos e registros marcados como Exemplo). O guia de descarte é a base de referência e não é apagado.`:'Não há itens de exemplo.';
+ const n=S.pontos.filter(x=>x.ex).length;
+ $('#n-ex').textContent=n?`Há ${n} pontos de exemplo (marcados como Exemplo). O guia de descarte é a base de referência e não é apagado.`:'Não há itens de exemplo.';
  $('#b-apagar').disabled=!n;
 }
 
@@ -468,7 +442,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='fx-foto')return;c
 document.addEventListener('click',e=>{if(e.target.id==='fx-frem'){cur._nf=null;$('#fx-fprev img')?.remove();e.target.remove();toast('A foto será removida ao salvar')}});
 function pedeExcluir(k,id){const x=S[k].find(y=>y.id===id);if(!x)return;
  const nm=k==='registros'?`o registro de ${fd(x.data)}`:`"${esc(x.nome)}"`;
- const uso=k==='guia'?S.registros.filter(r=>r.tipo===id).length:k==='pontos'?S.registros.filter(r=>r.ponto===id).length:0;
+ const uso=0;
  sheet(`<h2>Excluir ${nm}?</h2><p class="note">${uso?`${uso} registro(s) usam este item e vão mostrar "removido".`:'Esta ação não pode ser desfeita, exceto por um backup.'}</p><div class="row"><button class="btn dang" data-confirm-del="${k}" data-id="${esc(id)}">Excluir</button><button class="btn" data-close>Cancelar</button></div>`)}
 
 /* ---------- exportação ---------- */
@@ -512,15 +486,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
 document.addEventListener('submit',e=>{if(e.target.id==='fx'){e.preventDefault();salvaForm(e.target)}});
 $('#f-busca').addEventListener('submit',e=>{e.preventDefault();rInicio()});
 $('#q').addEventListener('input',rInicio);$('#qg').addEventListener('input',rGuia);
-$('#fr-mes').addEventListener('change',rRegs);$('#fr-q').addEventListener('input',rRegs);$('#rs-per').addEventListener('change',rResumo);
 $('#b-exp').addEventListener('click',()=>baixa(`backup-descarte-${carimbo()}.json`,JSON.stringify({app:'descarte-tubarao',versao:1,exportado:new Date().toISOString(),guia:S.guia,pontos:S.pontos,registros:S.registros,meta:S.meta,fotos:FOTOS},null,1),'application/json'));
 $('#b-imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const o=JSON.parse(await f.text());if(!Array.isArray(o.guia)||!Array.isArray(o.pontos)||!Array.isArray(o.registros))throw 0;
+ try{const o=JSON.parse(await f.text());if(!Array.isArray(o.guia)||!Array.isArray(o.pontos)||(o.registros&&!Array.isArray(o.registros)))throw 0;
   const clean=a=>a.filter(x=>x&&typeof x==='object'&&typeof x.id==='string');
-  sheet(`<h2>Importar backup?</h2><p class="note">O arquivo tem ${o.guia.length} tipos, ${o.pontos.length} pontos e ${o.registros.length} registros. Os dados atuais serão substituídos.</p><div class="row"><button class="btn pri" id="ok-imp">Importar</button><button class="btn" data-close>Cancelar</button></div>`);
-  $('#ok-imp').onclick=()=>{for(const id of Object.keys(FOTOS)){delete FOTOS[id];saveFoto(id)}const fo=o.fotos&&typeof o.fotos==='object'?o.fotos:{};for(const[id,v]of Object.entries(fo))if(typeof v==='string'&&v.startsWith('data:image/')){FOTOS[id]=v;saveFoto(id)}S.guia=clean(o.guia);S.pontos=clean(o.pontos);S.registros=clean(o.registros);S.meta={seeded:true,pro:PRO_V};saveAll();fecha();render();toast('Backup importado')};
+  sheet(`<h2>Importar backup?</h2><p class="note">O arquivo tem ${o.guia.length} tipos e ${o.pontos.length} pontos. Os dados atuais serão substituídos.</p><div class="row"><button class="btn pri" id="ok-imp">Importar</button><button class="btn" data-close>Cancelar</button></div>`);
+  $('#ok-imp').onclick=()=>{for(const id of Object.keys(FOTOS)){delete FOTOS[id];saveFoto(id)}const fo=o.fotos&&typeof o.fotos==='object'?o.fotos:{};for(const[id,v]of Object.entries(fo))if(typeof v==='string'&&v.startsWith('data:image/')){FOTOS[id]=v;saveFoto(id)}S.guia=clean(o.guia);S.pontos=clean(o.pontos);S.registros=clean(o.registros||[]);S.meta={seeded:true,pro:PRO_V};saveAll();fecha();render();toast('Backup importado')};
  }catch(_){toast('Arquivo inválido: escolha um backup JSON exportado por este app.')}});
-$('#b-apagar').addEventListener('click',()=>sheet(`<h2>Apagar exemplos?</h2><p class="note">Remove os pontos e registros marcados como Exemplo. Seus próprios dados e o guia ficam.</p><div class="row"><button class="btn dang" id="ok-ap">Apagar exemplos</button><button class="btn" data-close>Cancelar</button></div>`)||($('#ok-ap').onclick=()=>{S.pontos=S.pontos.filter(x=>!x.ex);S.registros=S.registros.filter(x=>!x.ex);save('pontos');save('registros');fecha();render();toast('Exemplos apagados')}));
+$('#b-apagar').addEventListener('click',()=>sheet(`<h2>Apagar exemplos?</h2><p class="note">Remove os pontos marcados como Exemplo. Seus próprios dados e o guia ficam.</p><div class="row"><button class="btn dang" id="ok-ap">Apagar exemplos</button><button class="btn" data-close>Cancelar</button></div>`)||($('#ok-ap').onclick=()=>{S.pontos=S.pontos.filter(x=>!x.ex);S.registros=S.registros.filter(x=>!x.ex);save('pontos');save('registros');fecha();render();toast('Exemplos apagados')}));
 window.addEventListener('hashchange',rota);
 $('#b-inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;rAjustes()});
 rota();init();

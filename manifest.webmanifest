@@ -1,7 +1,7 @@
 {
   "name": "Descarte Tubarão",
   "short_name": "Descarte",
-  "description": "Guia de descarte e registro de resíduos. Funciona sem internet.",
+  "description": "Guia de descarte e pontos de coleta. Funciona sem internet.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
