@@ -84,6 +84,7 @@ button.th{cursor:zoom-in}
 .field .icos label:has(input:checked){border-color:var(--sea);color:var(--ink);background:color-mix(in srgb,var(--sea) 12%,var(--card))}
 .icos input{position:absolute;opacity:0}.icos svg{width:30px;height:30px}
 .fprev{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fprev img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.bin[aria-pressed=true] span{text-decoration:underline;text-decoration-color:var(--warn);text-decoration-thickness:3px;text-underline-offset:4px}
 .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 16px}
 .gcard{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:68px;font-weight:600;font-size:14px;line-height:1.2;color:var(--ink)}
 .gcard small{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
@@ -154,6 +155,7 @@ textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;b
  <div class="hero"><div class="wrap">
   <h1>Como descarto isto?</h1>
   <form class="search" id="f-busca" role="search"><input id="q" type="search" placeholder="Nome do resíduo ou código SAP" aria-label="Buscar no catálogo PRO-022144" autocomplete="off"><button class="btn pri sm" type="submit">Buscar</button></form>
+  <div class="bins" id="bins"></div>
   <p class="cnt" id="hero-cnt"></p>
  </div></div>
  <div class="wrap"><main>
@@ -349,11 +351,14 @@ function guiaItem(g){
  <details><summary>Como descartar</summary><div class="dl"><div><b>Como descartar</b>${esc(g.como)}</div><div><b>Cuidados e EPI</b>${esc(g.cuidados)}</div><div><b>Pontos que aceitam</b>${ps}</div>${g.col?`<div><b>Identificação do coletor</b>${esc(g.col)}</div>`:''}${g.nomtec?`<div><b>PRO-022144</b>${esc(g.nomtec)}${g.sap?', SAP '+esc(g.sap):''}${g.ib?', IBAMA '+esc(g.ib):''}${g.rot&&!/^N.O APLIC/i.test(g.rot)?', rótulo '+esc(g.rot):''}</div>`:''}${g.fonte||g.status?`<div><b>Fonte</b>${esc([g.status,g.fonte].filter(Boolean).join(', '))}</div>`:''}</div>
  <div class="acts"><button class="btn sm" data-edit="guia" data-id="${esc(g.id)}">Editar</button><button class="btn sm dang" data-del="guia" data-id="${esc(g.id)}">Excluir</button></div></details></div>`}
 function busca(t){const n=norm(t).trim();if(!n)return[];const ws=n.split(/\s+/);return S.guia.filter(g=>{const h=norm([g.nome,g.origem,g.como,g.cuidados,(CAT[g.cat]||{}).nome].join(' '));return ws.every(w=>h.includes(w))})}
+let corH='';
 function rInicio(){
+ $('#bins').innerHTML=CATS.filter(c=>!c.sem).map(c=>`<button class="bin" data-cor="${c.id}" aria-pressed="${corH===c.id}" aria-label="Coletor ${esc(c.nome)}">${binSvg(c.id,'')}<span>${esc(c.nome)}</span></button>`).join('');
  const t=$('#q').value.trim(),box=$('#res-busca');
  if(!PRO){box.innerHTML='';return}
  $('#hero-cnt').textContent=`Catálogo PRO-022144 (${PRO.rev}): ${PRO.P.length.toLocaleString('pt-BR')} nomes em ${tiposPro().length} tipos`;
  if(t){const l=proBusca(t);box.innerHTML=`<div class="row"><h2 class="sp">${l.length?l.length+' resultado'+(l.length===1?'':'s'):'Nada encontrado'}</h2>${l.length>80?'<span class="note">mostrando 80</span>':''}</div>${l.length?`<div class="list" style="margin-bottom:16px">${l.slice(0,80).map(proItem).join('')}</div>`:`<p class="note">Tente outra palavra, o código SAP ou <a href="#assistente">pergunte ao assistente</a>.</p>`}`;return}
+ if(corH&&!t){const c=CAT[corH],ts=tiposPro().filter(x=>{const o=proRec(x.r);return proCores(o.col,proClasse(o.c)).includes(corH)});box.innerHTML=`<div class="row"><button class="btn sm" data-cor="">← Grupos</button><h2 class="sp">Coletor ${esc(c.nome)}</h2><span class="note">${ts.length} tipo${ts.length===1?'':'s'}</span></div>${ts.length?`<div class="list" style="margin:10px 0 16px">${ts.map(proTipo).join('')}</div>`:`<p class="note">Nenhum tipo do PRO-022144 indica este coletor.</p>`}`;return}
  if(grpH){const ts=tiposPro().filter(x=>x.g===grpH);box.innerHTML=`<div class="row"><button class="btn sm" data-grp="">← Grupos</button><h2 class="sp">${esc(gNome(grpH))}</h2><span class="note">${ts.length} tipo${ts.length===1?'':'s'}</span></div><div class="list" style="margin:10px 0 16px">${ts.map(proTipo).join('')}</div>`;return}
  const gs=[...new Set(tiposPro().map(x=>x.g))].sort();
  box.innerHTML=`<h2>Escolha um grupo</h2><div class="gcards">${gs.map(g=>{const n=tiposPro().filter(x=>x.g===g).length,k=(GRUPOS[g.slice(0,2)]||[])[1]||'generico';return `<button class="gcard" data-grp="${esc(g)}"><div class="th">${icoSvg(k)}</div><span>${esc(gNome(g))}<small>${n} tipo${n===1?'':'s'}</small></span></button>`}).join('')}</div>`;
@@ -490,7 +495,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(d.new){let pre;try{pre=d.pre?JSON.parse(d.pre):null}catch(_){}abreForm(d.new,null,pre);return}
  if(d.edit){abreForm(d.edit,d.id);return}
  if(d.del){pedeExcluir(d.del,d.id);return}
- if(d.grp!==undefined){grpH=d.grp;rInicio();window.scrollTo(0,0);return}
+ if(d.cor!==undefined){corH=corH===d.cor?'':d.cor;grpH='';$('#q').value='';rInicio();if(corH)$('#res-busca').scrollIntoView({behavior:'smooth'});return}
+ if(d.grp!==undefined){grpH=d.grp;corH='';rInicio();window.scrollTo(0,0);return}
  if(d.gmode){gmode=d.gmode;rGuia();return}
  if(d.proGrupo){$('#qg').value=d.proGrupo;rGuia();return}
  if(d.proVer!==undefined){gmode='pro';$('#qg').value=d.proVer}

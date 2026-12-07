@@ -1,5 +1,5 @@
 // Cache offline do app Descarte Tubarão. Troque a versão a cada publicação.
-const VERSAO = 'descarte-v8';
+const VERSAO = 'descarte-v9';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
