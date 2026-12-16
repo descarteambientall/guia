@@ -196,9 +196,9 @@ textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;b
  <h1>Configurações</h1>
  <div class="card"><h3>Onde seus dados ficam</h3><p id="st-store" class="note"></p></div>
  <div class="card" id="c-inst"><h3>Instalar no celular</h3><p class="note" id="n-inst"></p><button class="btn pri" id="b-inst" hidden>Instalar app</button></div>
- <div class="card"><h3>Backup</h3><p class="note">Guarda guia, pontos e fotos num arquivo JSON. Importar substitui todos os dados atuais.</p>
+ <div class="card" hidden><h3>Backup</h3><p class="note">Guarda guia, pontos e fotos num arquivo JSON. Importar substitui todos os dados atuais.</p>
   <div class="row"><button class="btn pri" id="b-exp">Exportar backup (JSON)</button><label class="btn" style="display:flex;align-items:center">Importar backup<input type="file" id="b-imp" accept="application/json,.json" hidden></label></div></div>
- <div class="card"><h3>Exportar CSV</h3><div class="row"><button class="btn sm" data-csv="guia">Guia</button><button class="btn sm" data-csv="pontos">Pontos</button></div></div>
+ <div class="card" hidden><h3>Exportar CSV</h3><div class="row"><button class="btn sm" data-csv="guia">Guia</button><button class="btn sm" data-csv="pontos">Pontos</button></div></div>
  <div class="card" hidden><h3>Dados de exemplo</h3><p class="note" id="n-ex"></p><button class="btn dang" id="b-apagar">Apagar exemplos</button></div>
  <div class="card"><h3>Sobre as orientações</h3><p class="note">Cores de coleta pela Resolução CONAMA 275/2001. Classes pela ABNT NBR 10004 (I perigoso; II A não inerte; II B inerte). O guia foi atualizado com o PRO-022144, Guia para Segregação, Armazenamento e Destinação de Resíduos Sólidos (Rev. 15, 12/06/2026): classe, coletor, destinação interna, disposição final e acondicionamento. O Catálogo PRO-022144 traz os 1.632 nomes populares do documento. Tipos sem correspondência no PRO continuam com a fonte da pesquisa pública. A NBR 10004:2024 entra em vigor em 01/01/2027 e muda a forma de classificar; revise as classes com o seu procedimento interno. Este app não é oficial e não usa marca de nenhuma empresa.</p></div>
 </section>
@@ -318,7 +318,7 @@ function loadLocal(){
  mode='local';
  try{const m=localStorage.getItem('tma-meta');
   if(!m){seed();saveAll()}else{S.meta=JSON.parse(m);for(const k of ['guia','pontos','registros'])S[k]=JSON.parse(localStorage.getItem('tma-'+k)||'[]')}
- }catch(e){mode='mem';seed();aviso('Este navegador não deixa salvar dados: eles serão perdidos ao fechar. Exporte um backup.')}
+ }catch(e){mode='mem';seed();aviso('Este navegador não deixa salvar dados: eles serão perdidos ao fechar.')}
 }
 function init(){
  loadLocal();
@@ -419,7 +419,7 @@ function rResumo(){const{l,cat,mes,dest}=agrega();
  bars($('#b-dest'),dest,brl,k=>k);
 }
 function rAjustes(){
- $('#st-store').textContent=mode==='local'?'Só neste aparelho, dentro do navegador. Nada é enviado para a internet e ninguém mais vê seus registros. Outros aparelhos não veem estes dados: exporte um backup com frequência, principalmente antes de limpar o navegador ou trocar de celular.':'Só na memória desta aba: os dados serão perdidos ao fechar. Exporte um backup.';
+ $('#st-store').textContent=mode==='local'?'Só neste aparelho, dentro do navegador. Nada é enviado para a internet e ninguém mais vê seus registros. Outros aparelhos não veem estes dados.':'Só na memória desta aba: os dados serão perdidos ao fechar.';
  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  $('#n-inst').textContent=inst?'O app já está instalado neste aparelho e funciona sem internet.':/iphone|ipad|ipod/i.test(navigator.userAgent)?'No iPhone, abra este site no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':instEv?'Toque no botão para adicionar o app à tela inicial. Depois ele abre sem internet.':'No Android, abra o menu do Chrome (três pontos) e toque em Instalar app ou Adicionar à tela inicial.';
  $('#b-inst').hidden=!instEv||inst;
