@@ -181,7 +181,7 @@ textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;b
 <section class="view" id="v-pontos">
  <h1>Pontos de coleta</h1>
  <p class="note">Coletores, baias e centrais por área, com o que cada um aceita.</p>
- <div class="row"><button class="btn pri sm" data-new="pontos">Novo ponto</button><button class="btn sm" data-csv="pontos">Exportar CSV</button></div>
+ <div class="row"><button class="btn sm" data-csv="pontos">Exportar CSV</button></div>
  <div class="list" id="l-pontos"></div>
 </section>
 
@@ -199,7 +199,7 @@ textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;b
  <div class="card"><h3>Backup</h3><p class="note">Guarda guia, pontos e fotos num arquivo JSON. Importar substitui todos os dados atuais.</p>
   <div class="row"><button class="btn pri" id="b-exp">Exportar backup (JSON)</button><label class="btn" style="display:flex;align-items:center">Importar backup<input type="file" id="b-imp" accept="application/json,.json" hidden></label></div></div>
  <div class="card"><h3>Exportar CSV</h3><div class="row"><button class="btn sm" data-csv="guia">Guia</button><button class="btn sm" data-csv="pontos">Pontos</button></div></div>
- <div class="card"><h3>Dados de exemplo</h3><p class="note" id="n-ex"></p><button class="btn dang" id="b-apagar">Apagar exemplos</button></div>
+ <div class="card" hidden><h3>Dados de exemplo</h3><p class="note" id="n-ex"></p><button class="btn dang" id="b-apagar">Apagar exemplos</button></div>
  <div class="card"><h3>Sobre as orientações</h3><p class="note">Cores de coleta pela Resolução CONAMA 275/2001. Classes pela ABNT NBR 10004 (I perigoso; II A não inerte; II B inerte). O guia foi atualizado com o PRO-022144, Guia para Segregação, Armazenamento e Destinação de Resíduos Sólidos (Rev. 15, 12/06/2026): classe, coletor, destinação interna, disposição final e acondicionamento. O Catálogo PRO-022144 traz os 1.632 nomes populares do documento. Tipos sem correspondência no PRO continuam com a fonte da pesquisa pública. A NBR 10004:2024 entra em vigor em 01/01/2027 e muda a forma de classificar; revise as classes com o seu procedimento interno. Este app não é oficial e não usa marca de nenhuma empresa.</p></div>
 </section>
 </main></div>
@@ -270,7 +270,8 @@ function proSw(c){if(!c.length)return `<svg class="prosw" viewBox="0 0 44 52" ar
 const catDeCores=c=>c.length===1&&CAT[c[0]]?c[0]:'baia';
 function proGuia(r,cat){const o=proRec(r),cls=proClasse(o.c);
  return{classe:cls,cat:cat||catDeCores(proCores(o.col,cls)),como:['Destinação interna: '+o.di,'Disposição final: '+o.df,o.ac?'Acondicionamento: '+o.ac:''].filter(Boolean).join('\n'),cuidados:[o.cu,o.ori].filter(Boolean).join('\n'),status:'Confirmado (PRO-022144)',fonte:'PRO-022144 '+PRO.rev,sap:o.sap,ib:o.ib,nomtec:o.n,rot:o.rot,col:o.col}}
-function migraPro(){if(!S.meta.grafia1){S.pontos.forEach(p=>{if(p.nome)p.nome=p.nome.replace(/CONTRUÇÃO/g,'CONSTRUÇÃO')});S.meta={...S.meta,grafia1:1};save('pontos');save('meta')}
+function migraPro(){S.pontos=SEED_PONTOS.map(x=>({...x,aceita:[...x.aceita]}));
+ if(!S.meta.grafia1){S.pontos.forEach(p=>{if(p.nome)p.nome=p.nome.replace(/CONTRUÇÃO/g,'CONSTRUÇÃO')});S.meta={...S.meta,grafia1:1};save('pontos');save('meta')}
  if(!S.meta.pontosReais){S.pontos=SEED_PONTOS.map(x=>({...x,aceita:[...x.aceita]}));S.meta={...S.meta,pontosReais:1};save('pontos');save('meta')}
  if(!S.meta.civil){S.guia.forEach(g=>{if(g.id==='g33'&&g.cat==='baia')g.cat='creme'});S.pontos.forEach(p=>{if(Array.isArray(p.aceita)&&p.aceita.includes('baia'))p.aceita=[...new Set(p.aceita.map(c=>c==='baia'?'creme':c))]});S.meta={...S.meta,civil:1};save('guia');save('pontos');save('meta')}
  if(!S.meta.semRSS){S.guia=S.guia.filter(g=>g.id!=='g11'&&g.cat!=='roxo'&&!(g.cat==='branco'&&/sa[uú]de|RSS/i.test(g.nome+' '+(g.classe||''))));S.meta={...S.meta,semRSS:1};save('guia');save('meta')}
@@ -384,8 +385,7 @@ function rPontos(){
  $('#l-pontos').innerHTML=S.pontos.length?S.pontos.map(p=>`<div class="item"><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="var(--sea)" stroke-width="2"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
  <div class="t">${esc(p.nome)} ${p.ex?'<span class="badge ex">Exemplo</span>':''}</div><div class="m">${esc(p.area)}${p.ref?', '+esc(p.ref):''}</div>
  <div class="m row" style="gap:4px">${(p.aceita||[]).map(c=>`<span class="dot" title="${esc((CAT[c]||{}).nome)}" style="background:${(CAT[c]||CAT.cinza).cor}"></span>`).join('')} <span>${(p.aceita||[]).map(c=>esc((CAT[c]||{}).nome)).join(', ')}</span></div>
- <div class="m" style="grid-column:2">Responsável: ${esc(p.resp||'não informado')}</div>
- <div class="acts"><button class="btn sm" data-edit="pontos" data-id="${esc(p.id)}">Editar</button><button class="btn sm dang" data-del="pontos" data-id="${esc(p.id)}">Excluir</button></div></div>`).join(''):`<div class="empty">Nenhum ponto de coleta. Cadastre o primeiro para o guia indicar onde descartar.</div>`;
+ <div class="m" style="grid-column:2">Responsável: ${esc(p.resp||'não informado')}</div></div>`).join(''):`<div class="empty">Nenhum ponto de coleta cadastrado.</div>`;
 }
 function regItem(r){const g=tipo(r.tipo)||{nome:'Tipo removido',cat:'cinza'},p=ponto(r.ponto);
  return `<div class="item">${thumb(g,1)}<div class="t row" style="gap:6px"><span class="sp">${esc(g.nome)}</span><span style="white-space:nowrap">${esc(num(r.qtd,2))} ${esc(r.un)}</span></div>
@@ -518,7 +518,7 @@ $('#b-imp').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
  try{const o=JSON.parse(await f.text());if(!Array.isArray(o.guia)||!Array.isArray(o.pontos)||(o.registros&&!Array.isArray(o.registros)))throw 0;
   const clean=a=>a.filter(x=>x&&typeof x==='object'&&typeof x.id==='string');
   sheet(`<h2>Importar backup?</h2><p class="note">O arquivo tem ${o.guia.length} tipos e ${o.pontos.length} pontos. Os dados atuais serão substituídos.</p><div class="row"><button class="btn pri" id="ok-imp">Importar</button><button class="btn" data-close>Cancelar</button></div>`);
-  $('#ok-imp').onclick=()=>{for(const id of Object.keys(FOTOS)){delete FOTOS[id];saveFoto(id)}const fo=o.fotos&&typeof o.fotos==='object'?o.fotos:{};for(const[id,v]of Object.entries(fo))if(typeof v==='string'&&v.startsWith('data:image/')){FOTOS[id]=v;saveFoto(id)}S.guia=clean(o.guia);S.pontos=clean(o.pontos);S.registros=clean(o.registros||[]);S.meta={seeded:true,pro:PRO_V};saveAll();fecha();render();toast('Backup importado')};
+  $('#ok-imp').onclick=()=>{for(const id of Object.keys(FOTOS)){delete FOTOS[id];saveFoto(id)}const fo=o.fotos&&typeof o.fotos==='object'?o.fotos:{};for(const[id,v]of Object.entries(fo))if(typeof v==='string'&&v.startsWith('data:image/')){FOTOS[id]=v;saveFoto(id)}S.guia=clean(o.guia);S.registros=clean(o.registros||[]);S.meta={seeded:true,pro:PRO_V};saveAll();fecha();render();toast('Backup importado')};
  }catch(_){toast('Arquivo inválido: escolha um backup JSON exportado por este app.')}});
 $('#b-apagar').addEventListener('click',()=>sheet(`<h2>Apagar exemplos?</h2><p class="note">Remove os pontos marcados como Exemplo. Seus próprios dados e o guia ficam.</p><div class="row"><button class="btn dang" id="ok-ap">Apagar exemplos</button><button class="btn" data-close>Cancelar</button></div>`)||($('#ok-ap').onclick=()=>{S.pontos=S.pontos.filter(x=>!x.ex);S.registros=S.registros.filter(x=>!x.ex);save('pontos');save('registros');fecha();render();toast('Exemplos apagados')}));
 window.addEventListener('hashchange',rota);
