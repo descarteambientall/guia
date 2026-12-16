@@ -62,6 +62,19 @@ section.view{display:none}section.view.on{display:block}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}
 .note{font-size:14px;color:var(--mute)}
 .disc{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:12px 14px;font-size:14px;margin:16px 0}
+.avisos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:10px 0 18px}
+.aviso-c{--a:#7a4a24;--bg1:light-dark(#fff3e2,#33261a);--bg2:light-dark(#ffe2bd,#2a1f15);position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 16px;background:linear-gradient(145deg,var(--bg1),var(--bg2));border:1px solid color-mix(in srgb,var(--a) 28%,transparent);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--a) 45%,transparent);display:flex;flex-direction:column;gap:8px}
+.aviso-c::after{content:"";position:absolute;right:-34px;top:-34px;width:110px;height:110px;border-radius:50%;background:color-mix(in srgb,var(--a) 14%,transparent);pointer-events:none}
+.aviso-c.amar{--a:#c99700;--bg1:light-dark(#fff8d6,#332c0f);--bg2:light-dark(#ffeb99,#2a240c)}
+.aviso-c.verde{--a:#2e8b3d;--bg1:light-dark(#e6f7e8,#142a1a);--bg2:light-dark(#c8eccd,#10221a)}
+.aviso-c .emo{font-size:38px;line-height:1;width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.12);position:relative;z-index:1}
+.aviso-c h3{margin:2px 0 0;font-size:18px;line-height:1.2;position:relative;z-index:1}
+.aviso-c p{margin:0;font-size:15px;position:relative;z-index:1}
+.aviso-c .btn{margin-top:6px;align-self:flex-start;background:var(--a);color:#fff;border-color:transparent;text-decoration:none;display:inline-flex;align-items:center;position:relative;z-index:1}
+.aviso-c.amar .btn{color:#2a2000}
+.aviso-c .btn:active{transform:scale(.97)}
+@media(prefers-reduced-motion:no-preference){.aviso-c .emo{animation:balanca 3.2s ease-in-out infinite}.aviso-c:nth-child(2) .emo{animation-delay:.5s}.aviso-c:nth-child(3) .emo{animation-delay:1s}.aviso-c:hover .emo{animation-duration:.9s}}
+@keyframes balanca{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-3px)}}
 .list{display:grid;gap:10px;margin-top:12px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
 .item .sw{grid-row:span 3}
@@ -360,10 +373,13 @@ function rInicio(){
  if(!PRO){box.innerHTML='';return}
  $('#hero-cnt').textContent=`Catálogo PRO-022144 (${PRO.rev}): ${PRO.P.length.toLocaleString('pt-BR')} nomes em ${tiposPro().length} tipos`;
  if(t){const l=proBusca(t);box.innerHTML=`<div class="row"><h2 class="sp">${l.length?l.length+' resultado'+(l.length===1?'':'s'):'Nada encontrado'}</h2>${l.length>80?'<span class="note">mostrando 80</span>':''}</div>${l.length?`<div class="list" style="margin-bottom:16px">${l.slice(0,80).map(proItem).join('')}</div>`:`<p class="note">Tente outra palavra, o código SAP ou <a href="#assistente">pergunte ao assistente</a>.</p>`}`;return}
- if(corH&&!t){const c=CAT[corH],ts=tiposPro().filter(x=>{const o=proRec(x.r);return proCores(o.col,proClasse(o.c)).includes(corH)});box.innerHTML=`<div class="row"><button class="btn sm" data-cor="">← Grupos</button><h2 class="sp">Coletor ${esc(c.nome)}</h2><span class="note">${ts.length} tipo${ts.length===1?'':'s'}</span></div>${ts.length?`<div class="list" style="margin:10px 0 16px">${ts.map(proTipo).join('')}</div>`:`<p class="note">Nenhum tipo do PRO-022144 indica este coletor.</p>`}`;return}
+ if(corH&&!t){const c=CAT[corH],ts=tiposPro().filter(x=>{const o=proRec(x.r);return proCores(o.col,proClasse(o.c)).includes(corH)});box.innerHTML=`<div class="row"><button class="btn sm" data-cor="">← Voltar</button><h2 class="sp">Coletor ${esc(c.nome)}</h2><span class="note">${ts.length} tipo${ts.length===1?'':'s'}</span></div>${ts.length?`<div class="list" style="margin:10px 0 16px">${ts.map(proTipo).join('')}</div>`:`<p class="note">Nenhum tipo do PRO-022144 indica este coletor.</p>`}`;return}
  if(grpH){const ts=tiposPro().filter(x=>x.g===grpH);box.innerHTML=`<div class="row"><button class="btn sm" data-grp="">← Grupos</button><h2 class="sp">${esc(gNome(grpH))}</h2><span class="note">${ts.length} tipo${ts.length===1?'':'s'}</span></div><div class="list" style="margin:10px 0 16px">${ts.map(proTipo).join('')}</div>`;return}
- const gs=[...new Set(tiposPro().map(x=>x.g))].sort();
- box.innerHTML=`<h2>Escolha um grupo</h2><div class="gcards">${gs.map(g=>{const n=tiposPro().filter(x=>x.g===g).length,k=(GRUPOS[g.slice(0,2)]||[])[1]||'generico';return `<button class="gcard" data-grp="${esc(g)}"><div class="th">${icoSvg(k)}</div><span>${esc(gNome(g))}<small>${n} tipo${n===1?'':'s'}</small></span></button>`}).join('')}</div>`;
+  box.innerHTML=`<h2>Dicas rápidas</h2><div class="avisos">
+  <article class="aviso-c"><div class="emo" aria-hidden="true">🍌</div><h3>Ops! Não encontrou a lixeira marrom?</h3><p>Se tiver restos de alimentos ou cascas de frutas e não encontrar uma lixeira marrom por perto, confira a orientação de descarte para saber onde depositar esses resíduos!</p><button class="btn sm" data-cor="marrom">Ver orientação</button></article>
+  <article class="aviso-c amar"><div class="emo" aria-hidden="true">🥤</div><h3>Cadê a lixeira de metal? 👀</h3><p>Não encontrou uma lixeira específica para metais? Não deixe sua latinha de refrigerante de lado! Confira a orientação de descarte disponível no aplicativo.</p><button class="btn sm" data-cor="amarelo">Ver orientação</button></article>
+  <article class="aviso-c verde"><div class="emo" aria-hidden="true">🌱</div><h3>Ficou na dúvida? Chama a gente!</h3><p>Encontrou alguma situação diferente ou não achou a orientação no nosso guia? Não se preocupe! Procure a equipe de Meio Ambiente. Estamos aqui para ajudar você!</p><a class="btn sm" href="#guia">Abrir o guia</a></article>
+ </div>`;
 }
 function rGuia(){
  $$('[data-gmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gmode===gmode)));$('#g-meu').hidden=gmode!=='meu';$('#g-pro').hidden=gmode!=='pro';
@@ -375,10 +391,12 @@ function rGuia(){
  $('#n-guia').textContent=`${l.length} tipo${l.length===1?'':'s'}`;
  $('#l-guia').innerHTML=l.length?l.map(guiaItem).join(''):`<div class="empty">Nenhum tipo nesta cor. Toque em Novo tipo para cadastrar.</div>`;
 }
+let grpG='';
 function rPro(){if(!PRO){$('#n-pro').textContent='Catálogo indisponível.';return}
  const t=$('#qg').value.trim();
  if(!t){const gs=[...new Set(PRO.R.filter(Boolean).map(r=>PRO.S[r[0]]))].filter(Boolean).sort();$('#n-pro').textContent=`${PRO.P.length.toLocaleString('pt-BR')} nomes populares do PRO-022144 (${PRO.rev}). Digite acima ou escolha um grupo.`;
-  $('#l-pro').innerHTML=`<div class="chips">${gs.map(g=>`<button class="chip" data-pro-grupo="${esc(g)}">${esc(gNome(g))}</button>`).join('')}</div>`;return}
+  if(grpG){const ts=tiposPro().filter(x=>x.g===grpG);$('#n-pro').textContent='';$('#l-pro').innerHTML=`<div class="row"><button class="btn sm" data-gg="">← Grupos</button><h2 class="sp">${esc(gNome(grpG))}</h2><span class="note">${ts.length} tipo${ts.length===1?'':'s'}</span></div><div class="list" style="margin:10px 0 16px">${ts.map(proTipo).join('')}</div>`;return}
+  $('#l-pro').innerHTML=`<h2>Escolha um grupo</h2><div class="gcards">${gs.map(g=>{const n=tiposPro().filter(x=>x.g===g).length,k=(GRUPOS[g.slice(0,2)]||[])[1]||'generico';return `<button class="gcard" data-gg="${esc(g)}"><div class="th">${icoSvg(k)}</div><span>${esc(gNome(g))}<small>${n} tipo${n===1?'':'s'}</small></span></button>`}).join('')}</div>`;return}
  const l=proBusca(t);$('#n-pro').textContent=l.length?`${l.length} resultado${l.length===1?'':'s'}${l.length>60?', mostrando 60':''}`:'Nada encontrado no PRO-022144.';
  $('#l-pro').innerHTML=l.slice(0,60).map(proItem).join('')}
 function rPontos(){
@@ -498,6 +516,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(d.del){pedeExcluir(d.del,d.id);return}
  if(d.cor!==undefined){corH=corH===d.cor?'':d.cor;grpH='';$('#q').value='';rInicio();if(corH)$('#res-busca').scrollIntoView({behavior:'smooth'});return}
  if(d.grp!==undefined){grpH=d.grp;corH='';rInicio();window.scrollTo(0,0);return}
+ if(d.gg!==undefined){grpG=d.gg;gmode='pro';rGuia();window.scrollTo(0,0);return}
  if(d.gmode){gmode=d.gmode;rGuia();return}
  if(d.proGrupo){$('#qg').value=d.proGrupo;rGuia();return}
  if(d.proVer!==undefined){gmode='pro';$('#qg').value=d.proVer}
