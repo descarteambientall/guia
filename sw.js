@@ -1,5 +1,5 @@
 // Cache offline do app Descarte Tubarão. Troque a versão a cada publicação.
-const VERSAO = 'descarte-v21';
+const VERSAO = 'descarte-v22';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -10,6 +10,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// Scripts de outros domínios (contador de acessos) não passam pelo cache.
 // Mostra o que está guardado na hora (funciona offline) e atualiza o cache em segundo plano.
 self.addEventListener('fetch', e => {
   const req = e.request;
