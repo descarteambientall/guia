@@ -39,7 +39,8 @@ button{cursor:pointer}
 #aviso.on{display:block}
 header.top{background:var(--sea);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 14px}
 header.top .wrap{display:flex;align-items:center;gap:12px}
-.brand{flex:1;font-family:var(--cond);font-stretch:condensed;font-weight:700;font-size:21px;letter-spacing:.2px}
+.logo{flex:none;display:flex;align-items:center;background:#fff;border-radius:10px;padding:4px 8px}.logo img{display:block;height:34px;width:auto}
+.brand{flex:1;min-width:0;line-height:1.15;font-family:var(--cond);font-stretch:condensed;font-weight:700;font-size:21px;letter-spacing:.2px}
 .brand small{display:block;font:13px/1.2 var(--body);opacity:.8;font-weight:400}
 .icon-btn{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
 .icon-btn svg{width:22px;height:22px}
@@ -165,6 +166,7 @@ textarea.copy{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;b
  <symbol id="bin" viewBox="0 0 44 52"><rect x="3" y="4" width="38" height="8" rx="3" fill="currentColor"/><rect x="3" y="9" width="38" height="3" fill="#000" opacity=".18"/><rect x="16" y="1" width="12" height="5" rx="2" fill="currentColor"/><path d="M6 13h32l-3 35a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M28 13h10l-3 35a3 3 0 0 1-3 3h-5z" fill="#000" opacity=".15"/><path d="M9 14h3l2 34h-2a3 3 0 0 1-3-3z" fill="#fff" opacity=".25"/><path d="M17 26l3 3 7-7" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
 </svg>
 <header class="top"><div class="wrap">
+ <div class="logo"><img src="icons/logo-ambientall.png" alt="Ambientall Alpinismo &amp; Engenharia" width="82" height="34"></div>
  <div class="brand">Guia de descarte e pontos de coleta</div>
  <a class="icon-btn" href="#ajustes" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
 </div></header>
